@@ -1,0 +1,57 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#0B0B0E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const R='#D0102C',R2='#E0153A',A='#F2A900',W='#FFFFFF',K='#0B0B0E',G='#8E8E96',BPM=104,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="24" stdDeviation="18" flood-opacity=".45"/></filter>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="spot" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#202026"/><stop offset=".65" stop-color="#0d0d10"/><stop offset="1" stop-color="#000"/></radialGradient></defs>`;
+function lines(arr,fg,y0,size,lt,gap,w=900){let s='';arr.forEach((l,i)=>{const t0=i*0.18;const p=back((lt-t0)/0.28);if(lt<t0)return;const y=y0+i*gap;
+  s+=`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,x0,y0,x1,y1,lt,dur=0.45,rot=-18){const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3)*8;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)+Math.sin(lt*2)*3})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function pill(txt,bg,fg,y,w,lt,size=68){const o=ease(lt/0.25);return `<g opacity="${o}" transform="translate(540 ${y}) scale(${0.8+0.2*back(lt/0.3)})"><rect x="${-w/2}" y="-62" width="${w}" height="124" rx="62" fill="${bg}"/><text y="${size*0.36}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text></g>`}
+// warning-light icons, drawn in a ~200px box around 0,0
+const ICON={
+ oil:c=>`<g fill="${c}"><path d="M-95 -10 h120 l60 -30 l55 22 l-8 12 l-45 -14 l-62 75 h-120z"/><rect x="-70" y="-38" width="40" height="28" rx="4"/><rect x="-95" y="-48" width="90" height="14" rx="5"/><path d="M90 20 q14 22 0 34 q-14 -12 0 -34z"/></g>`,
+ temp:c=>`<g fill="${c}"><rect x="-14" y="-95" width="28" height="120" rx="14"/><circle cy="45" r="32"/><rect x="18" y="-80" width="40" height="12" rx="6"/><rect x="18" y="-50" width="40" height="12" rx="6"/><rect x="18" y="-20" width="40" height="12" rx="6"/>
+  <path d="M-100 85 q25 -18 50 0 t50 0 t50 0 t50 0" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round"/></g>`,
+ bat:c=>`<g><rect x="-100" y="-55" width="200" height="130" rx="14" fill="none" stroke="${c}" stroke-width="16"/><rect x="-75" y="-80" width="40" height="22" rx="4" fill="${c}"/><rect x="35" y="-80" width="40" height="22" rx="4" fill="${c}"/>
+  <rect x="-68" y="2" width="44" height="12" rx="4" fill="${c}"/><rect x="26" y="2" width="44" height="12" rx="4" fill="${c}"/><rect x="42" y="-14" width="12" height="44" rx="4" fill="${c}"/></g>`,
+ eng:c=>`<path fill="${c}" d="M-70 -60 h70 v20 h30 l25 25 h20 v-25 h20 v100 h-20 v-25 h-20 l-25 35 h-90 l-20 -25 h-25 v20 h-20 v-75 h20 v20 h25 v-30 h10 v-20 h-30 v-14 h80 v14 h-30 v20z" transform="scale(1.05)"/>`,
+ brk:c=>`<g fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round"><circle r="68"/><path d="M-95 -60 a110 110 0 0 0 0 120"/><path d="M95 -60 a110 110 0 0 1 0 120"/></g><rect x="-10" y="-42" width="20" height="54" rx="8" fill="${c}"/><circle cy="34" r="12" fill="${c}"/>`
+};
+function lamp(k,c,x,y,s,on){return `<g transform="translate(${x} ${y}) scale(${s})" ${on?'filter="url(#gl)"':''}>${ICON[k](on?c:'#2b2b31')}</g>`}
+function bigLamp(k,c,lt,y=690){const p=back(lt/0.35);const fl=lt<0.5?(Math.floor(lt/0.1)%2):1;return `<circle cx="540" cy="${y}" r="${260*p}" fill="${c}" opacity="${0.08*fl}"/>`+`<g transform="translate(540 ${y}) scale(${0.6+0.4*p})">${lamp(k,c,0,0,1.9,fl)}</g>`}
+function light(k,c,name,a,b,lt){return bigLamp(k,c,lt)+lines([name],W,1080,100,lt-0.25,0)+`<rect x="${540-140*ease((lt-0.4)/0.3)}" y="1130" width="${280*ease((lt-0.4)/0.3)}" height="10" rx="5" fill="${c}"/>`+lines([a,b],W,1270,70,lt-0.6,100,800)}
+function hook(lt){const L=[['oil',R2],['temp',R2],['bat',R2],['eng',A],['brk',R2]];const P=[[220,820],[540,820],[860,820],[380,1060],[700,1060]];let s=`<rect x="90" y="640" width="900" height="560" rx="60" fill="#131317" stroke="#2a2a31" stroke-width="8"/>`;
+ L.forEach((l,i)=>{const on=lt>0.3+i*0.22;s+=lamp(l[0],l[1],P[i][0],P[i][1],0.85,on)});
+ return lines(['ضوّت لمبة بالطبلون؟'],W,430,104,lt,0)+s+lines(['بتعرف شو معناها؟'],R2,1420,96,lt-1.5,0)}
+function rule(lt){const p=back(lt/0.35),q=back((lt-0.6)/0.35);return lines(['أول إشي: اللون'],W,430,100,lt,0)
+ +`<g transform="translate(540 760) scale(${p})"><circle r="110" fill="${R2}" filter="url(#gl)"/></g>`+lines(['أحمر = وقّف بأمان فوراً'],W,980,78,lt-0.3,0)
+ +`<g transform="translate(540 1200) scale(${q})"><circle r="110" fill="${A}" filter="url(#gl)"/></g>`+lines(['أصفر = افحصها بأقرب وقت'],W,1420,78,lt-0.9,0)}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 520) scale(${p})"><image href="logo_w.png" x="-400" y="-82" width="800" height="164"/></g>`
+ +lines(['احفظ الفيديو','وابعته لصاحبك'],W,780,84,t-0.3,108)
+ +pill('اطلب من التطبيق',R,W,1080,680,t-0.8,58)
+ +`<g opacity="${ease((t-1.1)/0.4)}"><text x="540" y="1270" text-anchor="middle" font-size="62" font-weight="900" fill="${W}">أو واتساب 0785040907</text><text x="540" y="1370" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[
+ [6,K,(t)=>hook(t)],
+ [5,K,(t)=>rule(t)],
+ [5,K,(t)=>light('oil',R2,'ضغط الزيت','وقّف المحرك فوراً','وافحص مستوى الزيت',t)],
+ [5,K,(t)=>light('temp',R2,'حرارة المحرك','وقّف وطفّي المحرك','وما تفتح الرديتر وهو سخن',t)],
+ [5,K,(t)=>light('bat',R2,'الشحن','مشكلة بالدينمو أو البطارية','افحصها قبل ما تعلق بالطريق',t)],
+ [5,K,(t)=>light('eng',A,'فحص المحرك','ثابتة؟ افحص السيارة قريباً','بترمش؟ خفّف ووقّف بأمان',t)],
+ [5,K,(t)=>light('brk',R2,'البريك','الهاند بريك مرفوع؟','إذا لأ: افحص زيت البريك فوراً',t)],
+ [5,R,(t)=>lines(['ولما تحتاج قطعة…'],W,430,100,t,0)+fly('o_tot.png',380,290,2300,290,860,t-0.2,0.45,-14)+fly('c_ate.png',360,790,2300,790,880,t-0.3,0.45,14)+fly('c_denso2.png',340,540,2300,540,1140,t-0.4,0.45,-10)+lines(['أصلية ومطابقة لسيارتك','برقم الشاصي'],W,1420,80,t-0.8,100)],
+ [8,K,(t)=>endc(t)]
+];
+window.TOTAL=1;function frame(){let s=DEF+`<rect width="1080" height="1920" fill="url(#spot)"/>`+hook(5).replace(/<text[^>]*>بتعرف شو معناها؟<\/text>/,'')
++`<text x="540" y="1400" text-anchor="middle" font-size="120" font-weight="900" fill="${R2}">شو معناها؟</text>`
++`<text x="540" y="1530" text-anchor="middle" font-size="64" font-weight="800" fill="#fff">أحمر ولا أصفر… الفرق مهم</text>`;
+document.getElementById('st').innerHTML=s}frame(0);</script></body></html>
