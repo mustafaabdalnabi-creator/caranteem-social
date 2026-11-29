@@ -1,0 +1,49 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:700;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1350px;overflow:hidden;font-family:TJ;background:#0B0B0E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1350" viewBox="0 0 1080 1350"></svg>
+<script>
+// usage: node shot_carousel.js -> slide(n) for n=1..7  (4:5, 1080x1350)
+const R='#D0102C',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',K2='#17171C',G='#8E8E96',P='#F7F6F3';
+const VIN='KMHD841C5LU123456'.split('');
+const DEF=`<defs><radialGradient id="spot" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#202026"/><stop offset=".7" stop-color="#0d0d10"/><stop offset="1" stop-color="#000"/></radialGradient>
+<filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity=".45"/></filter></defs>`;
+const T=(x,y,s,txt,fill=W,w=900,anchor='middle',dir='rtl')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" direction="${dir}" font-size="${s}" font-weight="${w}" fill="${fill}">${txt}</text>`;
+// VIN strip: groups -> colour per index ; 17 boxes left-to-right
+function strip(y,col=i=>K2,txtc=i=>W,bw=54,gap=6){const tw=17*bw+16*gap,x0=540-tw/2;let s='';
+ VIN.forEach((c,i)=>{const x=x0+i*(bw+gap);s+=`<rect x="${x}" y="${y}" width="${bw}" height="84" rx="10" fill="${col(i)}"/>`+T(x+bw/2,y+60,46,c,txtc(i),900,'middle','ltr')});return s}
+function bxX(i,bw=54,gap=6){return 540-(17*bw+16*gap)/2+i*(bw+gap)}
+function frameUI(n){return `<rect width="1080" height="1350" fill="url(#spot)"/>`+`<image href="logo_w.png" x="70" y="1240" width="240" height="49" opacity=".85"/>`+T(1010,1275,32,`${n}/7`,G,800,'end','ltr')}
+function chip(x,y,w,txt,bg=R,fg=W,s=44){return `<rect x="${x-w/2}" y="${y-48}" width="${w}" height="96" rx="48" fill="${bg}"/>`+T(x,y+16,s,txt,fg)}
+function swipe(){return T(540,1150,42,'اسحب ←',G,800)}
+const S={
+1:()=>frameUI(1)+T(540,290,62,'هاد مش رقم عشوائي…',G,800)+T(540,470,150,'رقم الشاصي')+T(540,620,100,'17 خانة',R2)+T(540,740,58,'وكل وحدة بتحكي إشي عن سيارتك',W,800)
+ +`<g filter="url(#sh)">${strip(850,i=>i%2?K2:'#24242b')}</g>`+T(540,990,34,'(مثال توضيحي)',G,700)+swipe(),
+2:()=>frameUI(2)+T(540,230,92,'وين بتلاقيه؟')+
+ [['1','أسفل الزجاج الأمامي','من جهة السوّاق'],['2','ستيكر على عمود الباب','لما تفتح باب السوّاق'],['3','رخصة السيارة','مكتوب عليها «رقم الشاصي»']].map((r,k)=>{const y=380+k*250;
+  return `<rect x="110" y="${y}" width="860" height="200" rx="34" fill="${K2}"/><circle cx="880" cy="${y+100}" r="52" fill="${R}"/>`+T(880,y+118,56,r[0],W,900,'middle','ltr')+T(790,y+92,58,r[1],W,900,'start')+T(790,y+160,42,r[2],G,800,'start')}).join(''),
+3:()=>{const g=[[0,0,'بلد الصنع',R],[1,2,'الشركة المصنّعة','#3a3a44'],[3,7,'مواصفات السيارة',R],[8,8,'رقم تحقّق','#3a3a44'],[9,9,'سنة الموديل',R],[10,10,'المصنع','#3a3a44'],[11,16,'الرقم التسلسلي',R]];
+ const col=i=>g.find(q=>i>=q[0]&&i<=q[1])[3];let s=frameUI(3)+T(540,210,84,'شو بتحكي الخانات؟')+`<g filter="url(#sh)">${strip(300,col)}</g>`;
+ g.forEach((q,k)=>{const y=520+k*92,xa=(bxX(q[0])+bxX(q[1])+54)/2;const nums=q[0]==q[1]?`${q[0]+1}`:`${q[0]+1}–${q[1]+1}`;
+  s+=`<rect x="140" y="${y-56}" width="800" height="78" rx="20" fill="${K2}"/><rect x="820" y="${y-46}" width="100" height="58" rx="14" fill="${q[3]}"/>`+T(870,y-4,36,nums,W,900,'middle','ltr')+T(790,y-2,46,q[2],W,800,'start')});
+ return s+T(540,1180,36,'الموديل، المحرك وشكل البودي كلهم بالخانات 4–8',G,800)},
+4:()=>{let s=frameUI(4)+T(540,210,84,'الخانة الأولى')+T(540,300,58,'وين انصنعت سيارتك؟',R2,800)+`<g filter="url(#sh)">${strip(380,i=>i==0?R:K2,i=>i==0?W:'#55555e')}</g>`;
+ [['K','كوريا'],['J','اليابان'],['W','ألمانيا'],['1 · 4 · 5','أمريكا']].forEach((r,k)=>{const x=k%2?300:780,y=640+Math.floor(k/2)*250;
+  s+=`<rect x="${x-210}" y="${y-90}" width="420" height="210" rx="34" fill="${K2}"/>`+T(x,y+10,96,r[0],W,900,'middle','ltr')+T(x,y+90,48,r[1],G,800)});return s},
+5:()=>{let s=frameUI(5)+T(540,200,84,'الخانة العاشرة')+T(540,290,58,'سنة الموديل',R2,800)+`<g filter="url(#sh)">${strip(360,i=>i==9?R:K2,i=>i==9?W:'#55555e')}</g>`;
+ [['L','2020'],['M','2021'],['N','2022'],['P','2023'],['R','2024'],['S','2025'],['T','2026']].forEach((r,k)=>{const c=k%4,row=Math.floor(k/4),x=(row?770-c*230:885-c*230),y=600+row*230;
+  s+=`<rect x="${x-100}" y="${y-80}" width="200" height="190" rx="30" fill="${K2}"/>`+T(x,y+16,90,r[0],W,900,'middle','ltr')+T(x,y+84,44,r[1],G,800,'middle','ltr')});
+ return s+T(540,1110,40,'بمعظم السيارات · المثال فوق: L يعني موديل 2020',G,800)},
+6:()=>frameUI(6)+T(540,240,84,'ليش بيهمّك؟')+T(540,400,62,'نفس اسم السيارة…',W,800)+T(540,490,62,'بسنة أو محرك مختلف',W,800)+T(540,620,96,'= قطع مختلفة',R2)
+ +[['فلتر الزيت والهوا'],['فحمات البريك'],['البواجي']].map((r,k)=>chip(540,780+k*125,520,r[0],K2,W,48).replace('<rect','<rect stroke="'+R+'" stroke-width="4"')).join('')+T(540,1160,52,'رقم الشاصي بيحسمها',W,900),
+7:()=>`<rect width="1080" height="1350" fill="${R}"/>`+`<image href="logo_w.png" x="290" y="170" width="500" height="102"/>`+T(540,420,70,'ما تحفظ ولا تخمّن')+T(540,540,56,'ضيف رقم الشاصي بتطبيق كارانتيم',W,800)+T(540,625,56,'وكل قطعة بتطلعلك مطابقة لسيارتك',W,800)
+ +chip(540,780,560,'احفظ البوست 🔖'.replace(' 🔖',''),W,R,50)+T(540,960,48,'caranteem.com/download.php?q=1',W,800,'middle','ltr')+T(540,1050,48,'واتساب 0785040907',W,900)+T(540,1150,40,'توصيل لكل المحافظات · دفع عند الاستلام','#FFD9DE',800)
+};
+function slide(n){document.getElementById('st').innerHTML=DEF+S[n]()}
+slide(1);
+</script></body></html>
