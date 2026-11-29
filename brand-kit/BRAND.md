@@ -25,7 +25,7 @@ Hooks that worked: questions to the driver, "مش لأي حدا", "كارانت�
 - cinematic.html: dark premium, product spotlight shots, big statements.
 - app_character.html (+ man2.js): ordinary guy next to a giant phone with real app screens (s1/car/cats/brk/done/s3/s5.jpg).
 - motion_tips.html, questions_black.html: numbered tips on black.
-Products (transparent PNG): o_tot (Totachi), sf (Senfineco), c_lm (Liqui Moly), o_kixx, o_valv, o_ofilt/o_afilt (filters), c_ak/c_ate/c_textar (brake pads), c_denso2/c_he/c_mobis (plugs), c_inj (injector cleaner), c_mos.
+Products (transparent PNG): o_tot (Totachi), o_shell (Shell Helix 1L, from Mustafa 29/11), sf (Senfineco), c_lm (Liqui Moly), o_kixx, o_valv, o_ofilt/o_afilt (filters), c_ak/c_ate/c_textar (brake pads), c_denso2/c_he/c_mobis (plugs), c_inj (injector cleaner), c_mos.
 Never redraw or invent product packaging, logos or certifications; use these images as they are.
 
 ## Music

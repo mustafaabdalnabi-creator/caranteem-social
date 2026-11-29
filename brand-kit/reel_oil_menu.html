@@ -34,7 +34,7 @@ function endc(t){const p=back(t/0.45);return `<g transform="translate(540 760) s
 
 
 
-const OILS=[['شل','',24.90],['فالفولين','o_valv.png',28.90],['كيكس','o_kixx.png',29.90],['توتاشي','o_tot.png',30.90],['سنفينيكو','sf.png',39.90],['ليكوي مولي','c_lm.png',44.90]];
+const OILS=[['شل','o_shell.png',24.90],['فالفولين','o_valv.png',28.90],['كيكس','o_kixx.png',29.90],['توتاشي','o_tot.png',30.90],['سنفينيكو','sf.png',39.90],['ليكوي مولي','c_lm.png',44.90]];
 function dots(k,col,dim){let s='';for(let i=0;i<6;i++){const x=540+(2.5-i)*56;s+=`<circle cx="${x}" cy="330" r="${i==k?16:10}" fill="${i<=k?col:dim}"/>`}return s}
 function drop(lt){const p=back(lt/0.4);return `<g transform="translate(540 880) scale(${p})" filter="url(#sh)"><path d="M0 -260 C 120 -90 200 20 200 110 A200 200 0 0 1 -200 110 C -200 20 -120 -90 0 -260Z" fill="${W}"/><text y="170" text-anchor="middle" font-size="120" font-weight="900" fill="${R}">4L</text></g>`}
 function price(v,lt){const p=back(lt/0.3);const y=1420;return `<g transform="translate(540 ${y}) scale(${0.5+0.5*p})"><text y="0" text-anchor="middle" font-size="230" font-weight="900" fill="${W}" direction="ltr">${v.toFixed(2)}</text></g>`+lines(['دينار'],'#FFD9DE',1530,64,lt-0.25,0)}
