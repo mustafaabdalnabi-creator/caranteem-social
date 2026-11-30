@@ -1,0 +1,64 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#fff}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const R='#D0102C',W='#FFFFFF',K='#111114',BPM=112,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter><filter id="sh"><feDropShadow dx="0" dy="24" stdDeviation="18" flood-opacity=".28"/></filter></defs>`;
+// scenes: [beats, bg, render(lt, bl) ] lt=seconds local, bl=beats local
+function lines(arr,fg,y0,size,lt,gap){ // arr of strings, each line pops on a sub-beat
+ let s='';arr.forEach((l,i)=>{const t0=i*0.18;const p=back((lt-t0)/0.28);if(lt<t0)return;
+  s+=`<text x="540" y="${y0+i*gap}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" transform="translate(540 ${y0+i*gap-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y0+i*gap-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,x0,y0,x1,y1,lt,dur=0.45,rot=-18){const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3)*8;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)+Math.sin(lt*2)*3})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function echo(txt,fg,lt,size=150){let s='';const n=9;
+ for(let i=0;i<n;i++){const off=(i-4)*size*0.82;const p=ease((lt-Math.abs(i-4)*0.04)/0.3);if(i===4)continue;
+  s+=`<text x="540" y="${980+off*p}" text-anchor="middle" font-size="${size}" font-weight="900" fill="none" stroke="${fg}" stroke-width="3" opacity="${(1-Math.abs(i-4)/5)*p}">${txt}</text>`}
+ s+=`<text x="540" y="980" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text>`;return s}
+function check(txt,bg,fg,lt){const p=back(lt/0.35);
+ return `<g transform="translate(540 760) scale(${p})"><circle r="120" fill="${fg}"/><path d="M-52 4 L-14 42 L58 -40" stroke="${bg}" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="${200*(1-ease((lt-0.15)/0.3))}"/></g>`+lines(txt,fg,1060,96,lt-0.2,118)}
+
+function big(txt,fg,lt,y=1080,size=330){const p=back(lt/0.35);return `<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.5+0.5*p}) translate(-540 ${-(y-size/3)})" direction="rtl">${txt}</text>`}
+function shake(t,str){const a=str*Math.exp(-t*3);return `translate(${(Math.sin(t*90)*a).toFixed(1)} ${(Math.cos(t*77)*a).toFixed(1)})`}
+function num(n,t){const p=back(t/0.3);return `<g transform="translate(540 600) scale(${p})"><circle r="105" fill="${R}"/><text y="44" text-anchor="middle" font-size="130" font-weight="900" fill="${W}">${n}</text></g>`}
+const PLUGS=['c_denso2.png','c_mobis.png'];
+function plugs(t){return fly(PLUGS[0],480,320,2300,320,1180,t,0.45,-16)+fly(PLUGS[1],480,770,2380,770,1250,t-0.12,0.45,16)}
+function thermo(t){const p=ease(t/1.2);const top=1180,bot=1560,lvl=top+40+(bot-top-80)*(0.15+0.7*p);
+ let s=`<g><rect x="505" y="${top}" width="70" height="${bot-top}" rx="35" fill="none" stroke="${K}" stroke-width="12"/><circle cx="540" cy="${bot+40}" r="62" fill="${R}" stroke="${K}" stroke-width="12"/><rect x="525" y="${lvl}" width="30" height="${bot-lvl+20}" fill="${R}"/>`;
+ for(let k=0;k<5;k++){const y=top+60+k*70;s+=`<line x1="600" y1="${y}" x2="640" y2="${y}" stroke="${K}" stroke-width="8" stroke-linecap="round"/>`}
+ // snowflakes
+ for(let k=0;k<7;k++){const x=150+k*130,y=((t*120+k*230)%480)+1130;const o=k%2?0.25:0.45;s+=`<g transform="translate(${x} ${y}) rotate(${t*40+k*20})" stroke="#8E8E96" stroke-width="7" opacity="${o}" stroke-linecap="round"><line x1="-24" y1="0" x2="24" y2="0"/><line x1="-12" y1="-21" x2="12" y2="21"/><line x1="-12" y1="21" x2="12" y2="-21"/></g>`}
+ return s+'</g>'}
+function bolt(t,col,y=640,sc=1){const fl=(Math.sin(t*55)>0.2?1:0.35);const p=back(t/0.3);
+ return `<g transform="translate(540 ${y}) scale(${p*sc})" opacity="${fl}"><path d="M30 -170 L-80 20 L-5 20 L-40 170 L85 -40 L10 -40 Z" fill="${col}"/></g>`}
+function crank(t){let s='';const words=['تك…','تك…','تك…'];words.forEach((w,i)=>{const t0=i*0.42;if(t<t0)return;const p=back((t-t0)/0.25);const x=[860,540,220][i];
+ s+=`<text x="${x}" y="${1280}" text-anchor="middle" font-size="${108*p}" font-weight="900" fill="${i==2?R:K}" opacity="${cl(p)}">${w}</text>`});return s}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 760) scale(${p})"><image href="logo_w.png" x="-400" y="-82" width="800" height="164" filter="url(#blk)"/></g>`+lines(['بواجي أصلية','مطابقة لسيارتك'],K,1010,92,t-0.3,120)+`<g opacity="${ease((t-0.8)/0.4)}"><rect x="200" y="1200" width="680" height="110" rx="55" fill="${R}"/><text x="540" y="1272" text-anchor="middle" font-size="54" font-weight="900" fill="${W}">اطلب من التطبيق</text><text x="540" y="1410" text-anchor="middle" font-size="44" font-weight="800" fill="#8E8E96">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[
+ [3,W,(t)=>lines(['الصبح بالبرد…'],K,820,150,t,0)+thermo(t)],
+ [3,W,(t)=>`<g transform="${shake(t,10)}">`+lines(['بتدوّر السيارة'],K,820,130,t,0)+crank(t)+`</g>`],
+ [3,K,(t)=>echo('وما بتمسك؟',W,t,150)],
+ [4,R,(t)=>bolt(t,W,620,1)+lines(['ممكن السبب'],W,1000,96,t-0.15,0)+big('البواجي',W,t-0.3,1300,230)],
+ [4,W,(t)=>num('1',t)+lines(['تشغيل صعب بالبرد.'],K,940,104,t-0.15,0)+lines(['الشرارة ضعفت','والمحرك بيتعب ليمسك'],'#8E8E96',1140,80,t-0.6,110)],
+ [4,W,(t)=>num('2',t)+lines(['رجفة وهي واقفة.'],K,940,112,t-0.15,0)+lines(['المحرك مش ماشي','ناعم زي أول'],'#8E8E96',1140,84,t-0.6,110)],
+ [4,W,(t)=>num('3',t)+lines(['بنزين أكثر.'],K,940,130,t-0.15,0)+lines(['الاحتراق مش كامل','والمصروف بيزيد'],'#8E8E96',1140,84,t-0.6,110)],
+ [3,R,(t)=>lines(['البوجي صغير…','بس هو اللي','بيشعل كل إشي.'],W,780,124,t,160)],
+ [5,W,(t)=>lines(['بواجي أصلية','مطابقة برقم','الشاصي'],R,480,120,t,140)+plugs(t-0.3)],
+ [2,R,(t)=>echo('قبل الشحن.',W,t,128)],
+ [6,W,(t)=>endc(t)]
+];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST; window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ // wipe-in: new bg slides from left over previous bg for first 0.12s
+ const prev=SC[Math.max(0,i-1)][1];const wp=ease(lt/0.14);
+ let s=DEF+`<rect width="1080" height="1920" fill="${i?prev:sc[1]}"/><rect x="${(1-wp)*-1080}" width="1080" height="1920" fill="${sc[1]}"/>`;
+ s+=`<g opacity="${cl(lt/0.06)}">${sc[2](lt)}</g>`;
+ document.getElementById('st').innerHTML=s;}
+frame(0);
+</script></body></html>
