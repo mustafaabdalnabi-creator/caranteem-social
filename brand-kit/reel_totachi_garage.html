@@ -1,0 +1,100 @@
+<html dir="ltr"><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:500;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-500-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;padding:0;box-sizing:border-box}html{overflow:hidden}
+#t1,#t2,.lab,#was,#chips,#cta,#pcard .s{direction:rtl}
+body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#000;position:relative;color:#fff}
+.a{position:absolute}
+#bg{inset:-60px;background:
+ radial-gradient(420px 260px at 22% 30%,rgba(255,196,120,.42),transparent 70%),
+ radial-gradient(300px 200px at 78% 24%,rgba(255,220,170,.30),transparent 70%),
+ radial-gradient(900px 600px at 50% 55%,#3a3631,transparent 75%),
+ linear-gradient(#1b1a19 0%,#2a2724 45%,#151413 62%,#0c0b0b 100%);filter:blur(1.5px)}
+/* blurred car silhouettes */
+.car{border-radius:140px 160px 40px 40px;background:linear-gradient(#55524d,#2b2926);filter:blur(16px);opacity:.75}
+.light{border-radius:50%;background:radial-gradient(circle,rgba(255,233,190,.95),rgba(255,190,110,.25) 45%,transparent 70%);filter:blur(4px)}
+/* workbench */
+#bench{left:-40px;right:-40px;top:1180px;height:520px;background:
+ repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 160px),
+ linear-gradient(180deg,#6b4a2e 0%,#5a3d25 30%,#3d2918 100%);
+ box-shadow:0 -6px 0 #2c1e12 inset,0 -30px 60px rgba(0,0,0,.5);transform-origin:50% 0;transform:perspective(900px) rotateX(38deg)}
+#benchEdge{left:-40px;right:-40px;top:1176px;height:22px;background:linear-gradient(#8a6a4a,#4a3220)}
+#vig{inset:0;background:radial-gradient(130% 90% at 50% 45%,transparent 50%,rgba(0,0,0,.78) 100%)}
+.prod img{display:block;width:100%}
+.shadow{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(6px)}
+#t1{top:290px;left:0;right:0;text-align:center;font-weight:900;font-size:110px;line-height:1.05;text-shadow:0 8px 30px rgba(0,0,0,.7)}
+#t2{top:410px;left:0;right:0;text-align:center;font-weight:800;font-size:52px;color:#ff3b57;text-shadow:0 6px 20px rgba(0,0,0,.8)}
+.lab{font-weight:900;font-size:34px;background:rgba(11,11,14,.85);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 20px 4px;white-space:nowrap;transform:translateX(-50%)}
+.lab b{color:#25D366}
+#price{top:360px;left:50px;width:500px;display:flex;justify-content:center}
+#pcard{background:#C8102E;border-radius:30px;padding:18px 40px 10px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#pcard .v{direction:ltr;font-weight:900;font-size:150px;line-height:1}
+#pcard .v small{font-size:80px}#pcard .v i{font-style:normal;font-size:60px;margin-left:12px}
+#pcard .s{font-weight:800;font-size:34px;opacity:.95}
+#was{top:670px;left:50px;width:500px;text-align:center;font-weight:800;font-size:46px;color:#ddd}
+#was s{text-decoration-thickness:5px;text-decoration-color:#ff3b57}
+#chips{top:1580px;left:0;right:0;display:flex;justify-content:center;gap:14px}
+#chips div{font-weight:800;font-size:32px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:40px;padding:10px 22px 4px}
+#cta{top:1400px;left:70px;right:70px;height:150px;background:#25D366;color:#0B0B0E;border-radius:28px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#cta .x{font-weight:900;font-size:56px}#cta .n{font-weight:900;font-size:40px;direction:ltr;background:#0B0B0E;color:#fff;border-radius:14px;padding:12px 18px 6px}
+#logo{top:250px;left:60px;height:44px}
+#sweep{left:0;top:0;width:160px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);mix-blend-mode:screen;transform:skewX(-18deg)}
+</style></head><body>
+<div id="scene" class="a" style="inset:0">
+ <div id="bg" class="a"></div>
+ <div class="a car" style="left:-120px;top:760px;width:620px;height:330px"></div>
+ <div class="a car" style="left:600px;top:720px;width:640px;height:360px;opacity:.6"></div>
+ <div class="a light" style="left:130px;top:430px;width:220px;height:220px"></div>
+ <div class="a light" style="left:760px;top:360px;width:160px;height:160px;opacity:.8"></div>
+ <div class="a light" style="left:470px;top:250px;width:90px;height:90px;opacity:.6"></div>
+ <div id="bench" class="a"></div><div id="benchEdge" class="a"></div>
+ <div id="sh1" class="a shadow" style="left:520px;top:1170px;width:520px;height:70px"></div>
+ <div id="sh2" class="a shadow" style="left:300px;top:1180px;width:290px;height:50px"></div>
+ <div id="sh3" class="a shadow" style="left:10px;top:1180px;width:370px;height:55px"></div>
+ <div id="pAir" class="a prod" style="left:20px;top:955px;width:350px"><img src="o_afilt.png"></div>
+ <div id="pOf" class="a prod" style="left:310px;top:985px;width:280px"><img src="o_ofilt.png"></div>
+ <div id="pTot" class="a prod" style="left:545px;top:525px;width:470px;overflow:hidden"><img src="o_tot.png"><div id="sweep" class="a"></div></div>
+ <div id="vig" class="a"></div>
+</div>
+<img id="logo" class="a" src="logo_w.png">
+<div id="t1" class="a">باكج زيت توتاشي</div>
+<div id="t2" class="a">حماية يابانية تستحقها سيارتك</div>
+<div id="l1" class="a lab" style="left:780px;top:1235px"><b>✔</b> 4 لتر توتاشي</div>
+<div id="l2" class="a lab" style="left:450px;top:1235px"><b>✔</b> فلتر زيت</div>
+<div id="l3" class="a lab" style="left:190px;top:1235px"><b>✔</b> فلتر هواء</div>
+<div id="price" class="a"><div id="pcard"><div class="v">30<small>.90</small><i>د.أ</i></div><div class="s">شامل التوصيل لباب البيت</div></div></div>
+<div id="was" class="a">بدل <s>35 دينار</s> بالمحطة</div>
+<div id="cta" class="a"><span class="x">اطلب الباكج الآن 💬</span><span class="n">0785040907</span></div>
+<div id="chips" class="a"><div>✔ مطابق لسيارتك</div><div>✔ الدفع عند الاستلام</div></div>
+<script>
+window.TOTAL=12;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),E=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const bounce=x=>{x=cl(x);if(x<.6)return (x/.6)**2;const y=(x-.6)/.4;return 1-Math.sin(y*Math.PI)*.08*(1-y)};
+const $=id=>document.getElementById(id);
+const fade=(id,t,a,b,dy=30)=>{const k=E((t-a)/.45),o=b?k*(1-E((t-b)/.35)):k;const el=$(id);el.style.opacity=o;el.style.marginTop=((1-k)*dy)+'px'};
+function frame(t){
+ // camera push-in
+ $('scene').style.transform=`scale(${1+0.06*cl(t/12)}) translateY(${-10*cl(t/12)}px)`;
+ // products
+ const d=bounce((t-0.5)/0.9); $('pTot').style.transform=`translateY(${(1-d)*-900}px)`; $('sh1').style.opacity=cl((t-.9)/.4);
+ const o=E((t-1.3)/.6); $('pOf').style.transform=`translateX(${(1-o)*-700}px) rotate(${(1-o)*-40}deg)`; $('sh2').style.opacity=o;
+ const a=E((t-1.7)/.6); $('pAir').style.transform=`translateX(${(1-a)*-800}px)`; $('sh3').style.opacity=a;
+ $('sweep').style.left=(-200+((t-2.4)/0.9)*700)+'px'; $('sweep').style.opacity=(t>2.4&&t<3.3)?1:0;
+ // titles
+ fade('t1',t,0.15,4.6,-40); fade('t2',t,0.6,4.6,30); fade('logo',t,0.2,0);
+ // labels
+ ['l1','l2','l3'].forEach((id,i)=>{const s=back((t-2.6-i*.35)/.5);const out=1;$(id).style.opacity=cl(s)*out;$(id).style.transform=`translateX(-50%) scale(${s})`});
+ // price
+ const p=back((t-4.9)/.6),po=cl((t-4.9)/.2); $('price').style.opacity=po; $('pcard').style.transform=`scale(${p}) rotate(${(1-cl(p))*-6}deg)`;
+ fade('was',t,5.6,0,20);
+ // cta
+ const c=back((t-8.2)/.6); $('cta').style.opacity=cl((t-8.2)/.2); $('cta').style.transform=`scale(${c})`;
+ fade('chips',t,8.8,0,20);
+ const pulse=t>9.5?1+0.03*Math.sin((t-9.5)*6):1; if(t>9.5)$('cta').style.transform=`scale(${pulse})`;
+}
+frame(0);
+</script></body></html>
