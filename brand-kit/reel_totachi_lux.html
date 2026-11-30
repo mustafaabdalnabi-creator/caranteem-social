@@ -1,0 +1,128 @@
+<html dir="ltr"><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:500;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-500-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2013}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2013}
+@font-face{font-family:TJ;font-weight:500;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2013}
+*{margin:0;padding:0;box-sizing:border-box}html{overflow:hidden}
+body{width:1080px;height:1350px;font-family:TJ;color:#fff;position:relative;overflow:hidden;
+ background:radial-gradient(700px 520px at 50% 40%,#2b2b31 0%,#141417 55%,#08080a 100%)}
+.a{position:absolute}.rtl{direction:rtl}
+#beam{left:240px;top:-80px;width:600px;height:900px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);filter:blur(8px)}
+#line{left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,transparent,#C8102E 30%,#ff2d4b 50%,#C8102E 70%,transparent)}
+#logo{right:60px;top:50px;height:38px}
+#eyebrow{left:60px;top:56px;font-weight:800;font-size:22px;letter-spacing:4px;color:#b9b9c2}
+#h{left:0;right:0;top:118px;text-align:center;font-weight:900;font-size:70px;line-height:1.15}
+#h b{color:#ff2d4b}
+#sub{left:0;right:0;top:282px;text-align:center;font-weight:500;font-size:30px;color:#c9c9d1}
+/* pedestal */
+#ped{left:150px;width:780px;top:860px;height:70px;border-radius:50%;background:radial-gradient(closest-side,#2e2e34,#121215 70%,transparent);box-shadow:0 0 80px rgba(200,16,46,.25)}
+#pedTop{left:190px;width:700px;top:852px;height:44px;border-radius:50%;background:linear-gradient(#3a3a41,#17171a);border-top:2px solid rgba(255,255,255,.18)}
+.p{position:absolute}.p img{display:block;width:100%}
+.refl{transform:scaleY(-1);opacity:.22;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 45%)}
+#glow{left:290px;top:430px;width:500px;height:500px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,16,46,.30),transparent);filter:blur(10px)}
+/* value strip */
+#value{left:60px;right:60px;top:950px;height:150px;display:flex;gap:18px}
+.box{flex:1;border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;direction:rtl}
+#st{background:#16161a;border:1.5px solid rgba(255,255,255,.14)}
+#st .k{font-weight:800;font-size:26px;color:#a5a5ad}
+#st .v{font-weight:900;font-size:54px;color:#8d8d95;position:relative}
+#st .v:after{content:"";position:absolute;left:-8px;right:-8px;top:52%;height:5px;background:#ff2d4b;transform:rotate(-8deg)}
+#us{flex:1.35;background:linear-gradient(135deg,#d81232,#9e0c24);box-shadow:0 20px 50px rgba(200,16,46,.35)}
+#us .k{font-weight:800;font-size:26px;opacity:.9}
+#us .v{direction:ltr;font-weight:900;font-size:86px;line-height:1}
+#us .v small{font-size:44px}#us .v i{font-style:normal;font-size:34px;margin-left:10px}
+#save{left:50%;top:922px;transform:translateX(-50%);background:#fff;color:#0B0B0E;font-weight:900;font-size:26px;border-radius:30px;padding:8px 22px 2px;direction:rtl;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#inc{left:60px;right:60px;top:1125px;display:flex;justify-content:space-between;direction:rtl}
+#inc div{flex:1;text-align:center;font-weight:800;font-size:25px;white-space:nowrap;color:#d9d9e0;border-left:1px solid rgba(255,255,255,.12)}
+#inc div:last-child{border-left:0}
+#inc b{display:block;color:#ff2d4b;font-size:30px;margin-bottom:2px}
+#cta{left:60px;right:60px;top:1252px;height:70px;color:#25D366;display:flex;align-items:center;justify-content:center;gap:16px;direction:rtl}
+#note{left:0;right:0;top:1112px;text-align:center;font-weight:800;font-size:26px;color:#b9b9c2}
+#inc2{left:0;right:0;top:1128px;text-align:center;font-weight:900;font-size:32px;color:#fff}#inc2 i{font-style:normal;color:#ff2d4b;margin:0 6px}
+#cod{left:0;right:0;top:1185px;text-align:center;font-weight:900;font-size:40px}
+#cta .x{font-weight:900;font-size:46px;padding-top:6px}#cta .x small{font-weight:500;font-size:21px;color:#555;margin-right:10px}
+#cta .n{direction:ltr;background:#0B0B0E;color:#fff;font-weight:900;font-size:30px;border-radius:12px;padding:10px 16px 4px}
+</style></head><body class="s916">
+<div id="beam" class="a"></div><div id="line" class="a"></div>
+<div id="eyebrow" class="a">TOTACHI · JAPAN</div>
+<img id="logo" class="a" src="logo_w.png">
+<div id="h" class="a rtl">طقم غيار زيت كامل<br><b>بسعر أقل من المحطة</b></div>
+<div id="glow" class="a"></div>
+<div id="ped" class="a"></div><div id="pedTop" class="a"></div>
+<!-- reflections -->
+<div id="pR" class="p refl" style="left:350px;top:885px;width:380px"><img src="o_tot.png"></div>
+<!-- products -->
+<div id="pA" class="p" style="left:120px;top:690px;width:270px;filter:drop-shadow(0 20px 20px rgba(0,0,0,.6))"><img src="o_afilt.png"></div>
+<div id="pO" class="p" style="left:720px;top:700px;width:230px;filter:drop-shadow(0 20px 20px rgba(0,0,0,.6))"><img src="o_ofilt.png"></div>
+<div id="pT" class="p" style="left:350px;top:350px;overflow:hidden;width:380px;filter:drop-shadow(0 30px 30px rgba(0,0,0,.7))"><img src="o_tot.png"><div id="sweep" class="a"></div></div>
+<div id="value" class="a">
+ <div id="us" class="box"><div class="k">الطقم كامل عند كارانتيم</div><div class="v">30<small>.90</small><i>د.أ</i></div></div>
+ <div id="st" class="box"><div class="k">بالمحطة</div><div class="v"><bdi dir="ltr">35–40</bdi> د</div></div>
+</div>
+<div id="inc2" class="a rtl"><span id="c0"><bdi>4</bdi> لتر زيت</span> <span id="c1"><i>+</i> فلتر زيت</span> <span id="c2"><i>+</i> فلتر هوا</span> <span id="c3"><i>+</i> توصيل 🚚</span></div>
+<div id="cod" class="a rtl">💵 بتدفع عند الاستلام</div>
+<div id="cta" class="a"><svg width="50" height="50" viewBox="0 0 32 32"><path fill="#25D366" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.4L3 29l7-1.8c1.8 1 3.9 1.5 6 1.5 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.3 9.9 10.1 5.2 16 5.2s10.7 4.7 10.7 10.6S21.9 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.8-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.3c.2.2 2.4 3.6 5.7 5 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg><span class="x">اضغط واطلب على واتساب</span></div>
+</body></html>
+<style>
+body.s916{height:1920px}
+.s916 #line{top:0}.s916 #eyebrow{top:270px}.s916 #logo{top:262px}
+.s916 #h{top:350px;font-size:78px}
+.s916 #glow{top:660px}.s916 #ped{top:1110px}.s916 #pedTop{top:1102px}
+.s916 #beam{top:150px;height:1100px}
+.s916 #value{top:1180px;height:160px}
+.s916 #note{top:1362px}.s916 #inc2{top:1375px;font-size:36px}.s916 #cod{top:1440px;font-size:46px}.s916 #cta{top:1518px;height:80px}.s916 #cta .x{font-size:52px}
+</style><style>
+body.s11{height:1080px}
+.s11 #eyebrow{top:40px}.s11 #logo{top:34px}
+.s11 #h{top:92px;font-size:56px}
+.s11 #beam{top:-60px;height:700px}
+.s11 #glow{left:360px;top:293px;width:360px;height:360px}
+.s11 #ped{left:259px;width:562px;top:602px;height:50px}.s11 #pedTop{left:288px;width:504px;top:596px;height:32px}
+.s11 #value{top:675px;height:130px}.s11 #us .v{font-size:76px}.s11 #st .v{font-size:48px}.s11 #us .k,.s11 #st .k{font-size:24px}
+.s11 #inc2{top:826px;font-size:30px}.s11 #cod{top:878px;font-size:38px}.s11 #cta{top:938px;height:66px}.s11 #cta .x{font-size:42px}
+</style><style>
+#inc2 span{display:inline-block}
+#sweep{left:0;top:0;width:140px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);mix-blend-mode:screen;transform:skewX(-18deg)}
+#st .v:after{transform-origin:100% 50%;transform:rotate(-8deg) scaleX(var(--k,1))}
+#flash{left:0;right:0;top:0;bottom:0;background:radial-gradient(500px 400px at 50% 52%,rgba(255,60,80,.35),transparent 70%);opacity:0}
+</style>
+<div id="flash" class="a"></div>
+<script>
+document.querySelectorAll('.p').forEach(p=>{p.style.top=(parseFloat(p.style.top)+250)+'px'});
+window.TOTAL=11;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),E=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const bounce=x=>{x=cl(x);if(x<.6)return (x/.6)**2;const y=(x-.6)/.4;return 1-Math.sin(y*Math.PI)*.07*(1-y)};
+const $=id=>document.getElementById(id);
+const up=(id,t,a,dy=40,d=.5)=>{const k=E((t-a)/d);$(id).style.opacity=k;$(id).style.transform=`translateY(${(1-k)*dy}px)`};
+const pop=(id,t,a,d=.5,extra='')=>{const k=back((t-a)/d);$(id).style.opacity=cl((t-a)/.15);$(id).style.transform=`${extra} scale(${k})`};
+function frame(t){
+ $('beam').style.opacity=E(t/1.2)*(.85+.15*Math.sin(t*2));
+ $('line').style.clipPath=`inset(0 ${50-50*E(t/.8)}% 0 ${50-50*E(t/.8)}%)`;
+ up('eyebrow',t,.1,-20);up('logo',t,.1,-20);
+ $('h').innerHTML='<span id="h1">طقم غيار زيت كامل</span><br><b id="h2">بسعر أقل من المحطة</b>';
+ $('h1').style.display=$('h2').style.display='inline-block';up('h1',t,.3,50);up('h2',t,.75,50);
+ // products
+ const d=bounce((t-1.2)/.8);$('pT').style.transform=`translateY(${(1-d)*-1100}px)`;$('pT').style.opacity=t>1.2?1:0;
+ $('pR').style.opacity=cl((t-3.6)/.5);
+ const f=cl(1-Math.abs(t-1.75)/.4);$('flash').style.opacity=f;$('glow').style.opacity=.4+.6*E((t-1.6)/.6);
+ const a=E((t-2.0)/.5);$('pA').style.transform=`translateX(${(1-a)*-700}px) rotate(${(1-a)*-25}deg)`;
+ const o=E((t-2.25)/.5);$('pO').style.transform=`translateX(${(1-o)*700}px) rotate(${(1-o)*40}deg)`;
+ $('sweep').style.left=(-200+((t-2.9)/0.8)*650)+'px';$('sweep').style.opacity=(t>2.9&&t<3.7)?1:0;
+ const z=1+.025*cl((t-2)/9);['pT','pA','pO'].forEach(id=>{});document.querySelectorAll('#pT img,#pA img,#pO img').forEach(im=>im.style.transform=`scale(${z})`);
+ // value strip
+ pop('st',t,3.6,.5);$('st').style.setProperty('--k',E((t-4.3)/.35));
+ const s=$('st').querySelector('.v');s.style.setProperty('--k',E((t-4.3)/.35));
+ pop('us',t,4.8,.55);
+ const pk=E((t-4.9)/.9),pv=40-(40-30.90)*pk,ip=Math.floor(pv+1e-9),dp=Math.round((pv-ip)*100);
+ $('us').querySelector('.v').innerHTML=`${ip}<small>.${String(dp).padStart(2,'0')}</small><i>د.أ</i>`;
+ $('us').style.boxShadow=`0 20px ${50+40*cl(1-Math.abs(t-5.8)/.5)}px rgba(200,16,46,${.35+.4*cl(1-Math.abs(t-5.8)/.5)})`;
+ // contents
+ ['c0','c1','c2','c3'].forEach((id,i)=>pop(id,t,6.3+i*.35,.4));
+ pop('cod',t,8.0,.5);
+ const c=E((t-8.7)/.5);$('cta').style.opacity=c;$('cta').style.transform=`translateY(${(1-c)*40}px) scale(${t>9.3?1+.04*Math.sin((t-9.3)*6):1})`;
+}
+frame(0);
+</script>
