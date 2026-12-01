@@ -1,0 +1,48 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:500;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-500-normal.woff2)}
+@font-face{font-family:TJ;font-weight:700;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:500;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-500-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:700;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+
+*{margin:0;box-sizing:border-box}body{width:1200px;height:628px;overflow:hidden;font-family:TJ;background:#0B0B0E}
+</style></head><body>
+<svg width="1200" height="628" viewBox="0 0 1200 628" direction="rtl">
+<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter>
+<clipPath id="cc"><rect x="470" y="128" width="690" height="400" rx="18"/></clipPath></defs>
+<image href="logo_w.png" x="40" y="34" width="170" height="35"/>
+<text x="1160" y="92" font-size="46" font-weight="900" fill="#fff">كل اللي بتحتاجه.. <tspan fill="#C8102E">في باكج واحد!</tspan></text>
+<image href="o_tot.png" x="130" y="118" width="225" height="323" filter="url(#sh)"/>
+<image href="o_afilt.png" x="80" y="400" width="140" height="104" filter="url(#sh)"/>
+<image href="o_ofilt.png" x="268" y="398" width="136" height="103" filter="url(#sh)"/>
+<text x="242" y="570" text-anchor="middle" font-size="27" font-weight="900" fill="#fff">اطلب الباكج الأنسب الآن</text>
+<rect x="197" y="585" width="90" height="3" rx="1.5" fill="#C8102E"/>
+<rect x="470" y="128" width="690" height="400" rx="18" fill="#F7F6F3"/>
+<rect x="470" y="128" width="690" height="6" fill="#C8102E" clip-path="url(#cc)"/>
+<text x="1125" y="182" font-size="30" font-weight="900" fill="#0B0B0E">باكج توتاشي الكامل</text>
+<text x="1125" y="212" font-size="17" font-weight="700" fill="#6E6E76">يشمل: 4 لتر زيت + فلتر زيت + فلتر هواء + شامل التوصيل</text>
+<rect x="505" y="230" width="620" height="1.2" fill="#DDDBD4"/>
+<g id="rows"></g>
+<g font-size="16" font-weight="700" fill="#B8B8BE" text-anchor="middle">
+<text x="1088" y="575">أصلي من مصدر معتمد</text>
+<text x="845" y="575">شامل التوصيل لجميع المحافظات</text>
+<text x="583" y="575">مطابقة الفلاتر حسب الشاصي</text>
+<rect x="995" y="560" width="1" height="20" fill="#3a3a40"/><rect x="700" y="560" width="1" height="20" fill="#3a3a40"/>
+</g>
+</svg>
+<script>
+const R=[['0W-20','33','لسيارات الهايبرد الحديثة'],['5W-20 / 5W-30','30','لمعظم سيارات الهايبرد والبنزين'],['10W-40','24','للسيارات ذات الممشى العالي']];
+let s='';R.forEach((r,i)=>{const y=282+i*84;
+s+=`<text class="lb" x="1125" y="${y}" direction="ltr" text-anchor="end" font-size="32" font-weight="900" fill="#0B0B0E">${r[0]}</text>`;
+s+=`<text x="1125" y="${y+26}" font-size="15" font-weight="500" fill="#8E8E96">${r[2]}</text>`;
+s+=`<line class="ld" x1="650" y1="${y-10}" x2="800" y2="${y-10}" stroke="#C9C7C0" stroke-width="2" stroke-dasharray="1.2 7" stroke-linecap="round"/>`;
+s+=`<text class="pr" x="505" y="${y}" direction="ltr" text-anchor="start" font-size="36" font-weight="900" fill="#C8102E">${r[1]}<tspan font-size="20" dy="-13">.90</tspan></text>`;
+s+=`<text x="505" y="${y+26}" direction="ltr" text-anchor="start" font-size="15" font-weight="700" fill="#8E8E96">دينار</text>`;
+if(i<2) s+=`<rect x="505" y="${y+44}" width="620" height="1" fill="#E4E2DB"/>`;});
+document.getElementById('rows').innerHTML=s;
+document.fonts.ready.then(()=>{const L=[...document.querySelectorAll('.lb')],P=[...document.querySelectorAll('.pr')];
+document.querySelectorAll('.ld').forEach((l,i)=>{l.setAttribute('x2',1125-L[i].getComputedTextLength()-16);l.setAttribute('x1',505+P[i].getComputedTextLength()+16);});});
+</script></body></html>
