@@ -1,0 +1,55 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:500;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-500-normal.woff2)}
+@font-face{font-family:TJ;font-weight:700;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:var(--H);overflow:hidden;font-family:TJ;background:radial-gradient(ellipse 85% 60% at 50% 40%,#202026 0%,#0e0e11 60%,#060607 100%);position:relative}
+.blk{position:absolute;left:0;top:var(--OFF);width:1080px;height:1350px}
+.bar{position:absolute;left:0;right:0;height:6px;background:#C8102E}
+</style></head><body>
+<div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+<div class="blk">
+<svg width="1080" height="1350" viewBox="0 0 1080 1350" direction="rtl">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#000" flood-opacity=".35"/></filter>
+<filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="30" stdDeviation="30" flood-color="#000" flood-opacity=".55"/></filter>
+</defs>
+<image href="logo_w.png" x="405" y="40" width="270" height="55"/>
+<text x="540" y="195" text-anchor="middle" font-size="70" font-weight="900" fill="#fff">كل اللي بتحتاجه..</text>
+<text x="540" y="295" text-anchor="middle" font-size="96" font-weight="900" fill="#C8102E">في باكج واحد!</text>
+
+<rect x="60" y="345" width="960" height="800" rx="30" fill="#F7F6F3" filter="url(#card)"/>
+<clipPath id="cc"><rect x="60" y="345" width="960" height="800" rx="30"/></clipPath><rect x="60" y="345" width="960" height="12" fill="#C8102E" clip-path="url(#cc)"/>
+<text x="975" y="440" font-size="58" font-weight="900" fill="#0B0B0E">منيو كارانتيم</text>
+<text x="975" y="490" font-size="27" font-weight="700" fill="#6E6E76">طقم توتاشي كامل: 4 لتر + فلتر زيت + فلتر هوا + توصيل</text>
+<rect x="105" y="520" width="870" height="2" fill="#E2E0DA"/>
+
+<image href="o_tot.png" x="85" y="600" width="250" height="358" filter="url(#sh)"/>
+
+<g id="rows"></g>
+
+<rect x="105" y="1010" width="870" height="2" fill="#E2E0DA"/>
+<text x="540" y="1065" text-anchor="middle" font-size="36" font-weight="900" fill="#0B0B0E">مش متأكد شو بدها سيارتك؟</text>
+<text x="540" y="1112" text-anchor="middle" font-size="33" font-weight="800" fill="#C8102E">ابعتلنا رقم الشاصي ومنقلّك بالزبط</text>
+
+<g font-size="29" font-weight="700" fill="#B8B8BE" text-anchor="middle">
+<text x="745" y="1215">الدفع عند الاستلام</text>
+<rect x="590" y="1191" width="1.5" height="32" fill="#44444a"/>
+<text x="400" y="1215">توصيل لكل المحافظات</text>
+</g>
+<text x="540" y="1295" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">ابعتلنا على واتساب ←</text>
+</svg></div>
+<script>
+const R=[['0W-20','للسيارات الحديثة والهايبرد','33.90'],['5W-30','لأغلب السيارات','30.90'],['10W-40','للسيارات الأقدم أو الماشية كثير','24.90']];
+let s='';R.forEach((r,i)=>{const y=620+i*135;
+s+=`<text x="975" y="${y}" direction="ltr" text-anchor="end" font-size="56" font-weight="900" fill="#0B0B0E">${r[0]}</text>`;
+s+=`<text x="975" y="${y+42}" font-size="25" font-weight="700" fill="#8E8E96">${r[1]}</text>`;
+s+=`<line x1="500" y1="${y-16}" x2="755" y2="${y-16}" stroke="#C9C7C0" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+s+=`<text x="365" y="${y}" direction="ltr" text-anchor="start" font-size="60" font-weight="900" fill="#C8102E">${r[2]}</text>`;
+s+=`<text x="365" y="${y+40}" direction="ltr" text-anchor="start" font-size="26" font-weight="700" fill="#8E8E96">دينار</text>`;
+if(i<2) s+=`<rect x="365" y="${y+72}" width="610" height="1.5" fill="#ECEAE4"/>`;});
+document.getElementById('rows').innerHTML=s;
+</script></body></html>
