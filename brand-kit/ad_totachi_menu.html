@@ -24,32 +24,35 @@ body{width:1080px;height:var(--H);overflow:hidden;font-family:TJ;background:radi
 <rect x="60" y="345" width="960" height="800" rx="30" fill="#F7F6F3" filter="url(#card)"/>
 <clipPath id="cc"><rect x="60" y="345" width="960" height="800" rx="30"/></clipPath><rect x="60" y="345" width="960" height="12" fill="#C8102E" clip-path="url(#cc)"/>
 <text x="975" y="440" font-size="58" font-weight="900" fill="#0B0B0E">منيو كارانتيم</text>
-<text x="975" y="490" font-size="27" font-weight="700" fill="#6E6E76">طقم توتاشي كامل: 4 لتر + فلتر زيت + فلتر هوا + توصيل</text>
+<text x="975" y="490" font-size="27" font-weight="700" fill="#6E6E76">باكج توتاشي كامل: 4 لتر + فلتر زيت + فلتر هواء + شامل التوصيل</text>
 <rect x="105" y="520" width="870" height="2" fill="#E2E0DA"/>
 
-<image href="o_tot.png" x="85" y="600" width="250" height="358" filter="url(#sh)"/>
+<image href="o_tot.png" x="100" y="565" width="230" height="330" filter="url(#sh)"/>
+<image href="o_afilt.png" x="78" y="870" width="150" height="111" filter="url(#sh)"/>
+<image href="o_ofilt.png" x="210" y="868" width="145" height="110" filter="url(#sh)"/>
 
 <g id="rows"></g>
 
 <rect x="105" y="1010" width="870" height="2" fill="#E2E0DA"/>
 <text x="540" y="1065" text-anchor="middle" font-size="36" font-weight="900" fill="#0B0B0E">مش متأكد شو بدها سيارتك؟</text>
-<text x="540" y="1112" text-anchor="middle" font-size="33" font-weight="800" fill="#C8102E">ابعتلنا رقم الشاصي ومنقلّك بالزبط</text>
+<text x="540" y="1112" text-anchor="middle" font-size="33" font-weight="800" fill="#C8102E">ابعتلنا موديل سيارتك وبنعطيك الأنسب</text>
 
 <g font-size="29" font-weight="700" fill="#B8B8BE" text-anchor="middle">
-<text x="745" y="1215">الدفع عند الاستلام</text>
-<rect x="590" y="1191" width="1.5" height="32" fill="#44444a"/>
-<text x="400" y="1215">توصيل لكل المحافظات</text>
+<text x="790" y="1215">أصلي من الوكيل</text>
+<rect x="655" y="1191" width="1.5" height="32" fill="#44444a"/>
+<text x="400" y="1215">شامل التوصيل لجميع المحافظات</text>
 </g>
-<text x="540" y="1295" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">ابعتلنا على واتساب ←</text>
+<text x="540" y="1295" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">لا تدوّر على الأرخص.. <tspan fill="#C8102E">اطلب الباكج الأنسب الآن</tspan></text>
 </svg></div>
 <script>
-const R=[['0W-20','للسيارات الحديثة والهايبرد','33.90'],['5W-30','لأغلب السيارات','30.90'],['10W-40','للسيارات الأقدم أو الماشية كثير','24.90']];
+const R=[['0W-20','للسيارات الحديثة والهايبرد','33.90'],['5W-20 / 5W-30','لأغلب السيارات','30.90'],['10W-40','للسيارات الأقدم أو الماشية كثير','24.90']];
 let s='';R.forEach((r,i)=>{const y=620+i*135;
 s+=`<text x="975" y="${y}" direction="ltr" text-anchor="end" font-size="56" font-weight="900" fill="#0B0B0E">${r[0]}</text>`;
 s+=`<text x="975" y="${y+42}" font-size="25" font-weight="700" fill="#8E8E96">${r[1]}</text>`;
-s+=`<line x1="500" y1="${y-16}" x2="755" y2="${y-16}" stroke="#C9C7C0" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+s+=`<line class="ld" data-i="${i}" x1="530" y1="${y-16}" x2="755" y2="${y-16}" stroke="#C9C7C0" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
 s+=`<text x="365" y="${y}" direction="ltr" text-anchor="start" font-size="60" font-weight="900" fill="#C8102E">${r[2]}</text>`;
 s+=`<text x="365" y="${y+40}" direction="ltr" text-anchor="start" font-size="26" font-weight="700" fill="#8E8E96">دينار</text>`;
 if(i<2) s+=`<rect x="365" y="${y+72}" width="610" height="1.5" fill="#ECEAE4"/>`;});
 document.getElementById('rows').innerHTML=s;
+document.fonts.ready.then(()=>{const L=[...document.querySelectorAll('#rows text[font-size="56"]')];document.querySelectorAll('.ld').forEach((l,i)=>{let w=L[i].getComputedTextLength();if(w>380){L[i].setAttribute('font-size','48');w=L[i].getComputedTextLength();}l.setAttribute('x2',975-w-25);});});
 </script></body></html>
