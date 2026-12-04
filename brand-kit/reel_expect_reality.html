@@ -1,0 +1,86 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#fff}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const R='#D0102C',W='#FFFFFF',K='#111114',BPM=104,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter><filter id="sh"><feDropShadow dx="0" dy="24" stdDeviation="18" flood-opacity=".28"/></filter></defs>`;
+// scenes: [beats, bg, render(lt, bl) ] lt=seconds local, bl=beats local
+function lines(arr,fg,y0,size,lt,gap){ // arr of strings, each line pops on a sub-beat
+ let s='';arr.forEach((l,i)=>{const t0=i*0.18;const p=back((lt-t0)/0.28);if(lt<t0)return;
+  s+=`<text x="540" y="${y0+i*gap}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" transform="translate(540 ${y0+i*gap-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y0+i*gap-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,x0,y0,x1,y1,lt,dur=0.45,rot=-18){const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3)*8;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)+Math.sin(lt*2)*3})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function echo(txt,fg,lt,size=150){let s='';const n=9;
+ for(let i=0;i<n;i++){const off=(i-4)*size*0.82;const p=ease((lt-Math.abs(i-4)*0.04)/0.3);if(i===4)continue;
+  s+=`<text x="540" y="${980+off*p}" text-anchor="middle" font-size="${size}" font-weight="900" fill="none" stroke="${fg}" stroke-width="3" opacity="${(1-Math.abs(i-4)/5)*p}">${txt}</text>`}
+ s+=`<text x="540" y="980" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text>`;return s}
+function check(txt,bg,fg,lt){const p=back(lt/0.35);
+ return `<g transform="translate(540 760) scale(${p})"><circle r="120" fill="${fg}"/><path d="M-52 4 L-14 42 L58 -40" stroke="${bg}" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="${200*(1-ease((lt-0.15)/0.3))}"/></g>`+lines(txt,fg,1060,96,lt-0.2,118)}
+
+function big(txt,fg,lt,y=1080,size=330){const p=back(lt/0.35);return `<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.5+0.5*p}) translate(-540 ${-(y-size/3)})" direction="rtl">${txt}</text>`}
+function shake(t,str){const a=str*Math.exp(-t*3);return `translate(${(Math.sin(t*90)*a).toFixed(1)} ${(Math.cos(t*77)*a).toFixed(1)})`}
+function num(n,t,bg=R,fg=W){const p=back(t/0.3);return `<g transform="translate(540 345) scale(${p})"><circle r="56" fill="${bg}"/><text y="24" text-anchor="middle" font-size="72" font-weight="900" fill="${fg}">${n}</text></g>`}
+
+const LT=(txt,fg,y,size,lt,extra='')=>{const p=back(lt/0.35);return `<text x="540" y="${y}" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="${size}" font-weight="900" fill="${fg}" ${extra} transform="translate(540 ${y-size/3}) scale(${0.5+0.5*p}) translate(-540 ${-(y-size/3)})">${txt}</text>`};
+function can(t){return fly('o_shell.png',700,540,2500,540,1300,t,0.5,-12)}
+function cans(t){return fly('o_kixx.png',440,250,2400,250,1330,t,0.45,-16)+fly('o_tot.png',440,830,2450,830,1330,t-0.1,0.45,16)+fly('o_shell.png',470,540,2500,540,1270,t-0.2,0.45,0)}
+function cross(t){const p=ease(t/0.25);return `<g stroke="${R}" stroke-width="34" stroke-linecap="round"><line x1="190" y1="${900}" x2="${190+700*p}" y2="${900-260*p}"/></g>`}
+function stamp(txt,t,y=1260){const p=back((t)/0.3);if(t<0)return '';return `<g transform="translate(540 ${y}) rotate(-8) scale(${2-p})" opacity="${cl(p)}"><rect x="-230" y="-85" width="460" height="150" rx="20" fill="none" stroke="${R}" stroke-width="14"/><text y="35" text-anchor="middle" font-size="110" font-weight="900" fill="${R}">${txt}</text></g>`}
+function snow(t,col,o=.5){let s='';for(let k=0;k<9;k++){const x=110+k*108,y=((t*160+k*197)%1300)+330;s+=`<g transform="translate(${x} ${y}) rotate(${t*50+k*30})" stroke="${col}" stroke-width="8" opacity="${k%2?o/2:o}" stroke-linecap="round"><line x1="-26" y1="0" x2="26" y2="0"/><line x1="-13" y1="-23" x2="13" y2="23"/><line x1="-13" y1="23" x2="13" y2="-23"/></g>`}return s}
+function flow(t,col,fast){ // drops falling: speed shows viscosity
+ let s='';const sp=fast?900:260;for(let k=0;k<4;k++){const x=330+k*140;const y=1330+((t*sp+k*90)%300);s+=`<path transform="translate(${x} ${y})" d="M0 -38 C20 -10 26 6 26 16 A26 26 0 0 1 -26 16 C-26 6 -20 -10 0 -38Z" fill="${col}" opacity="${1-((t*sp+k*90)%300)/340}"/>`}return s}
+function gauge(t,col){const p=ease(t/0.9);const a=-90+200*p;let s=`<g transform="translate(540 1560)"><path d="M-200 0 A200 200 0 0 1 200 0" fill="none" stroke="${col}" stroke-width="22" stroke-linecap="round" opacity=".35"/>`;
+ s+=`<g transform="rotate(${-90+130*p})"><line x1="0" y1="0" x2="0" y2="-170" stroke="${col}" stroke-width="16" stroke-linecap="round"/></g><circle r="26" fill="${col}"/></g>`;return s}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 700) scale(${p})"><image href="logo_w.png" x="-400" y="-82" width="800" height="164"/></g>`+lines(['القطعة الصح','من أول مرة'],W,960,100,t-0.3,125)+`<g opacity="${ease((t-0.8)/0.4)}"><rect x="200" y="1180" width="680" height="110" rx="55" fill="${W}"/><text x="540" y="1252" text-anchor="middle" font-size="54" font-weight="900" fill="${R}">اطلب من التطبيق</text><text x="540" y="1390" text-anchor="middle" font-size="44" font-weight="800" fill="${W}" opacity=".85">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+
+// dipstick: vertical rod; off = vertical offset; lvl = oil level y (null = clean); col
+function dip(off,lvl,col,o=1){const top=880+off,tipT=1390+off,tipB=1620+off,mx=1455+off,mn=1555+off;
+ let s=`<g opacity="${o}"><circle cx="540" cy="${top-50}" r="52" fill="none" stroke="${col}" stroke-width="22"/><line x1="540" y1="${top}" x2="540" y2="${tipT}" stroke="${col}" stroke-width="16" stroke-linecap="round"/>`;
+ s+=`<rect x="505" y="${tipT}" width="70" height="${tipB-tipT}" rx="18" fill="none" stroke="${col}" stroke-width="12"/>`;
+ if(lvl!=null){const ly=lvl+60+off;s+=`<clipPath id="cp"><rect x="505" y="${tipT}" width="70" height="${tipB-tipT}" rx="18"/></clipPath><rect clip-path="url(#cp)" x="505" y="${ly}" width="70" height="${tipB-ly}" fill="#C9A227" opacity=".95"/>`}
+ s+=`<line x1="490" y1="${mx}" x2="590" y2="${mx}" stroke="${col}" stroke-width="8"/><line x1="490" y1="${mn}" x2="590" y2="${mn}" stroke="${col}" stroke-width="8"/>`;
+ s+=`<text x="620" y="${mx+16}" text-anchor="start" direction="ltr" font-size="44" font-weight="900" fill="${col}">MAX</text><text x="620" y="${mn+16}" text-anchor="start" direction="ltr" font-size="44" font-weight="900" fill="${col}">MIN</text></g>`;return s}
+function level(t,col){const p=ease(t/0.8);const bx=540+Math.sin(t*9)*90*(1-p);
+ return `<g transform="translate(540 1250)"><rect x="-320" y="-70" width="640" height="140" rx="70" fill="none" stroke="${col}" stroke-width="16"/><line x1="-70" y1="-70" x2="-70" y2="70" stroke="${col}" stroke-width="8"/><line x1="70" y1="-70" x2="70" y2="70" stroke="${col}" stroke-width="8"/><circle cx="${bx-540}" cy="0" r="44" fill="${R}"/></g><line x1="160" y1="1400" x2="920" y2="1400" stroke="${col}" stroke-width="10" stroke-linecap="round" opacity=".4"/>`}
+function timer(t,col){const p=cl(t/1.4);const a=p*2*Math.PI;const x=Math.sin(a)*170,y=-Math.cos(a)*170;
+ return `<g transform="translate(540 1230)"><circle r="190" fill="none" stroke="${col}" stroke-width="18" opacity=".3"/><path d="M0 -170 A170 170 0 ${p>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="34" stroke-linecap="round"/><line x1="0" y1="0" x2="${(x*.7).toFixed(1)}" y2="${(y*.7).toFixed(1)}" stroke="${col}" stroke-width="16" stroke-linecap="round"/><circle r="20" fill="${col}"/></g>`}
+function cal(t,col){const p=back(t/0.35);return `<g transform="translate(540 1270) scale(${p})"><rect x="-200" y="-170" width="400" height="360" rx="40" fill="none" stroke="${col}" stroke-width="18"/><rect x="-200" y="-170" width="400" height="90" rx="40" fill="${R}"/><line x1="-110" y1="-200" x2="-110" y2="-140" stroke="${col}" stroke-width="18" stroke-linecap="round"/><line x1="110" y1="-200" x2="110" y2="-140" stroke="${col}" stroke-width="18" stroke-linecap="round"/><text y="130" text-anchor="middle" font-size="200" font-weight="900" fill="${col}">5</text></g>`}
+function pack(t){return fly('o_ofilt.png',360,250,2400,240,1400,t-0.1,0.45,-16)+fly('o_afilt.png',360,830,2450,840,1420,t-0.2,0.45,16)+fly('o_valv.png',560,540,2500,540,1240,t,0.5,0)}
+
+function pill(txt,y,bg,fg,t){const p=back(t/0.3);if(t<0)return '';return `<g transform="translate(540 ${y}) scale(${p})"><rect x="-150" y="-52" width="300" height="104" rx="52" fill="${bg}"/><text y="22" text-anchor="middle" font-size="62" font-weight="900" fill="${fg}">${txt}</text></g>`}
+function mark(ok,x,y,col,t){const p=back(t/0.3);if(t<0)return '';const d=ok?'M-34 2 L-8 28 L38 -26':'M-28 -28 L28 28 M28 -28 L-28 28';
+ return `<g transform="translate(${x} ${y}) scale(${p})"><circle r="62" fill="none" stroke="${col}" stroke-width="12"/><path d="${d}" stroke="${col}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+// split: expectation (top, black) vs reality (bottom, red)
+function split(tag,exp,real,t){const rv=ease((t-1.3)/0.35);
+ let s=`<rect width="1080" height="960" fill="${K}"/><rect y="${960+960*(1-rv)}" width="1080" height="960" fill="${R}"/><rect y="960" width="1080" height="${960*(1-rv)}" fill="#2a2a2e"/>`;
+ s+=lines([tag],'#8E8E96',360,56,t,0)+pill('التوقّع',470,W,K,t)+lines(exp,W,680,96,t-0.2,122)
+ if(t>1.3){s+=pill('الواقع',1110,W,R,t-1.35)+lines(real,W,1320,96,t-1.5,122)+mark(false,540,1540,W,t-2.0)}
+ s+=`<line x1="0" y1="960" x2="1080" y2="960" stroke="${W}" stroke-width="6" opacity=".6"/>`;return s}
+function prods(t){return fly('o_ofilt.png',380,240,2400,250,1330,t,0.45,-16)+fly('c_ak.png',400,830,2450,830,1330,t-0.1,0.45,16)+fly('c_denso2.png',400,540,2500,540,1180,t-0.2,0.45,0)}
+const SC=[
+ [4,R,(t)=>lines(['قطعة «شكلها','نفس الشي»…'],W,700,120,t,150)+lines(['ولا قطعة لسيارتك؟'],K,1150,96,t-0.8,0)],
+ [3,K,(t)=>lines(['توقّع'],W,760,120,t,0)+lines(['ضد'],R,960,140,t-0.25,0)+lines(['واقع'],W,1160,120,t-0.5,0)],
+ [6,K,(t)=>split('فلتر الزيت',['«هاد بيركب على','كل الموديلات»'],['ما ركب… ورجعت','عالمحل مرة ثانية'],t)],
+ [6,K,(t)=>split('فحمات البريك',['«نفس السيارة،','يعني نفس الفحمات»'],['سنة الموديل غير…','والفحمات غير'],t)],
+ [6,K,(t)=>split('البواجي',['«بوجيه بوجيه…','كلهم واحد»'],['كل محرك','إله بوجيه'],t)],
+ [3,K,(t)=>lines(['بكارانتيم','ما في «توقّع»'],W,880,120,t,150)],
+ [5,W,(t)=>lines(['كل قطعة بتنطابق','مع رقم الشاصي','قبل الشحن'],R,450,96,t,120)+prods(t-0.35)],
+ [4,R,(t)=>lines(['توصيل لكل المحافظات','دفع عند الاستلام','وفريقنا عالواتساب'],W,760,88,t,150)],
+ [7,R,(t)=>endc(t)]
+];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST; window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ // wipe-in: new bg slides from left over previous bg for first 0.12s
+ const prev=SC[Math.max(0,i-1)][1];const wp=ease(lt/0.14);
+ let s=DEF+`<rect width="1080" height="1920" fill="${i?prev:sc[1]}"/><rect x="${(1-wp)*-1080}" width="1080" height="1920" fill="${sc[1]}"/>`;
+ s+=`<g opacity="${cl(lt/0.06)}">${sc[2](lt)}</g>`;
+ document.getElementById('st').innerHTML=s;}
+frame(0);
+</script></body></html>
