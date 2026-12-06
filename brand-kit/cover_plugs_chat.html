@@ -1,0 +1,20 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#0B0B0E}
+</style></head><body><svg direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><radialGradient id="spot" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#22222a"/><stop offset=".65" stop-color="#0d0d10"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="url(#spot)"/>
+<image href="logo_w.png" x="340" y="340" width="400" height="82"/>
+<text x="540" y="590" text-anchor="middle" font-size="120" font-weight="900" fill="#fff">لما تطلب بواجي…</text>
+<text x="540" y="750" text-anchor="middle" font-size="94" font-weight="900" fill="#E0153A">وما معك رقم الشاصي</text>
+<g transform="translate(960 960)"><text x="0" y="-62" text-anchor="start" font-size="40" font-weight="800" fill="#E0153A">كارانتيم</text>
+<rect id="b1" x="-600" y="-40" width="600" height="148" rx="48" fill="#D0102C"/><text id="t1" x="-40" y="56" text-anchor="start" font-size="74" font-weight="900" fill="#fff">شو سيارتك لو سمحت؟</text></g>
+<g transform="translate(120 1250)"><text x="0" y="-62" text-anchor="end" font-size="40" font-weight="800" fill="#8E8E96">إنت</text>
+<rect id="b2" x="0" y="-40" width="600" height="156" rx="50" fill="#26262C"/><text id="t2" x="40" y="62" text-anchor="end" font-size="74" font-weight="900" fill="#fff">هيونداي… فحص 3 جيد 👌</text></g>
+<text x="540" y="1540" text-anchor="middle" font-size="58" font-weight="800" fill="#8E8E96">بتعرف حدا بيوصف سيارته هيك؟</text>
+</svg><script>
+document.fonts.ready.then(()=>{for(const [b,t,m] of [['b1','t1',1],['b2','t2',0]]){const w=document.getElementById(t).getComputedTextLength()+80;const r=document.getElementById(b);r.setAttribute('width',w);if(m)r.setAttribute('x',-w)}});
+</script></body></html>
