@@ -2,7 +2,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import lfilter,butter
 rng=np.random.default_rng(1208)
-sr=44100;BPM=112;B=60/BPM;T=23.64;n=int(sr*T);out=np.zeros((n,2))
+sr=44100;BPM=112;B=60/BPM;T=24.17;n=int(sr*T);out=np.zeros((n,2))
 def tt(d):return np.arange(int(sr*d))/sr
 def lp(x,fc):b,a=butter(2,fc/(sr/2));return lfilter(b,a,x)
 def hp(x,fc):b,a=butter(2,fc/(sr/2),'high');return lfilter(b,a,x)
@@ -39,7 +39,7 @@ for b in range(8,nb-4):
     ch=prog[(b//4)%4]
     for h in range(2):add(pluck(root*4*R(ch[0]+mel[(2*b+h)%8]-ch[0]+0)),b*B+h*B/2,.12,(.4 if h else -.4))
 # whoosh on scene changes
-CUTS=[2.68, 4.29, 6.96, 9.64, 12.32, 15.0, 17.68, 19.82]
+CUTS=[2.68, 4.29, 6.96, 9.64, 12.32, 15.0, 17.68, 20.36]
 def click():t=tt(.12);return (hp(rng.standard_normal(len(t)),900)*np.exp(-t*45)+np.sin(2*np.pi*180*t)*np.exp(-t*30))*.35
 add(click(),13.42,1.2)  # sponge line
 def zap(d=.5):t=tt(d);f=2400*np.exp(-t*6)+200;return (np.sin(2*np.pi*np.cumsum(f)/sr)*.5+hp(rng.standard_normal(len(t)),4000)*.4)*np.exp(-t*7)*.35
