@@ -52,6 +52,13 @@ def tick(f):t=tt(.06);return np.sin(2*np.pi*f*t)*np.exp(-t*90)*.5
 for c in CUTS[1:5]:
     for k in range(8):add(tick(2400 if k%2==0 else 1800),c+k*B/2,.7,(.2 if k%2 else -.2))
     add(ping(root*4*R(7)),c+4*B,.7)
+# ignition: starter crank + engine rev under the needle sweep (3D version)
+t=tt(2.4);f=38+30*np.clip((t-.25)/.8,0,1)-20*np.clip((t-1.1)/1.0,0,1)
+rum=np.sin(2*np.pi*np.cumsum(f)/sr)*(0.6+0.4*np.sin(2*np.pi*np.cumsum(f/2)/sr))
+rum+=lp(rng.standard_normal(len(t)),300)*.5
+env=np.minimum(1,t/.15)*np.exp(-np.clip(t-1.3,0,None)*2.2)
+crank=np.where(t<.3,np.sign(np.sin(2*np.pi*9*t))*.25,0)*lp(rng.standard_normal(len(t)),900)
+add(lp(rum*env,500)*.9+crank,0.25,.9)
 out=out/np.abs(out).max()*.9
 fl=int(1.2*sr);out[-fl:]*=np.linspace(1,0,fl)[:,None]
 wavfile.write('music_dash_quiz.wav',sr,(out*32767).astype(np.int16));print('ok')
