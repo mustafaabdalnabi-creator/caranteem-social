@@ -1,0 +1,175 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJL;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2)}
+@font-face{font-family:TJL;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#000}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}#st{position:absolute;inset:0}
+</style></head><body><canvas id="cv" width="1080" height="1920"></canvas><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="vendor3d/three.min.js"></script>
+<script src="vendor3d/CopyShader.js"></script><script src="vendor3d/LuminosityHighPassShader.js"></script><script src="vendor3d/GammaCorrectionShader.js"></script>
+<script src="vendor3d/EffectComposer.js"></script><script src="vendor3d/MaskPass.js"></script><script src="vendor3d/RenderPass.js"></script>
+<script src="vendor3d/ShaderPass.js"></script><script src="vendor3d/UnrealBloomPass.js"></script><script src="vendor3d/RoomEnvironment.js"></script><script src="vendor3d/Reflector.js"></script>
+<script>
+const R='#D0102C',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',G='#8E8E96',BPM=120,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+THREE.ColorManagement.legacyMode=false;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- renderer ---------- */
+const cv=document.getElementById('cv');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(1080,1920,false);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030304);scene.fog=new THREE.Fog(0x030304,10,30);
+const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;ren.toneMapping=THREE.ACESFilmicToneMapping;
+const cam=new THREE.PerspectiveCamera(34,1080/1920,0.02,100);
+const comp=new THREE.EffectComposer(ren);comp.addPass(new THREE.RenderPass(scene,cam));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(540,960),0.8,0.5,0.42);comp.addPass(bloom);comp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+
+/* ---------- sidewall text (canvas, planar ring UVs; 1 unit = 1024px) ---------- */
+const TOP='205/55 R16 91V',BOT='DOT  M5 3K  2321';
+const TOK={w:[0,1,2],h:[4,5],d:[8,9],l:[11,12],v:[13],y:[12,13,14,15]};
+let LAY={};
+function arcLayout(str,font,rpx,bottom,ctx){ctx.font=font;const ws=[...str].map(c=>ctx.measureText(c).width*1.04);const tot=ws.reduce((a,b)=>a+b,0)/rpx;
+ let a=-tot/2;return ws.map(w=>{const mid=a+w/rpx/2;a+=w/rpx;return bottom?-mid:mid})}
+function drawSide(hl,glowOnly){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');g.translate(1024,1024);g.textAlign='center';g.textBaseline='middle';
+ const put=(str,font,rpx,bottom,which,col,hcol)=>{const ang=arcLayout(str,font,rpx,bottom,g);LAY[which]=ang;g.font=font;[...str].forEach((ch,i)=>{const isH=hl&&hl.which===which&&TOK[hl.k].includes(i);
+   if(glowOnly&&!isH)return;const b=ang[i];g.save();if(!bottom){g.translate(rpx*Math.sin(b),-rpx*Math.cos(b));g.rotate(b)}else{g.translate(-rpx*Math.sin(b),rpx*Math.cos(b));g.rotate(b)}
+   g.fillStyle=glowOnly?'#fff':(isH?hcol:col);g.fillText(ch,0,0);g.restore()})};
+ if(!glowOnly){g.strokeStyle='rgba(80,80,88,.5)';g.lineWidth=4;[700,930].forEach(r=>{g.beginPath();g.arc(0,0,r,0,7);g.stroke()})}
+ put(TOP,'900 132px TJL',820,false,'top','#3c3c42','#ff2a3c');
+ put(BOT,'900 92px TJL',830,true,'bot','#36363c','#ff2a3c');
+ 
+ return c}
+// fix bottom placement: x = r*sin(b) where b is negative-going (reads left->right upright)
+const sideTex=new THREE.CanvasTexture(document.createElement('canvas'));sideTex.encoding=THREE.sRGBEncoding;
+const glowTex=new THREE.CanvasTexture(document.createElement('canvas'));
+let curHL='none';
+function setHL(hl){const key=hl?hl.which+hl.k:'none';if(key===curHL)return;curHL=key;sideTex.image=drawSide(hl,false);sideTex.needsUpdate=true;glowTex.image=drawSide(hl||{which:'x',k:'w'},true);glowTex.needsUpdate=true}
+
+/* ---------- tyre ---------- */
+const tyre=new THREE.Group();scene.add(tyre);const spin=new THREE.Group();tyre.add(spin);
+const rubber=new THREE.MeshStandardMaterial({color:0x0c0c0e,roughness:.86,metalness:0,envMapIntensity:.18});
+const prof=[[.635,-.23],[.66,-.25],[.75,-.262],[.86,-.262],[.935,-.245],[.975,-.215],[.995,-.18],[1.0,-.15],[1.0,.15],[.995,.18],[.975,.215],[.935,.245],[.86,.262],[.75,.262],[.66,.25],[.635,.23]].map(p=>new THREE.Vector2(p[0],p[1]));
+const body=new THREE.Mesh(new THREE.LatheGeometry(prof,160),rubber);body.rotation.x=Math.PI/2;spin.add(body);
+// tread with grooves (bump + darker grooves)
+function treadCanvas(){const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1024,256);g.fillStyle='#000';
+ g.fillRect(0,72,1024,16);g.fillRect(0,168,1024,16);
+ for(let x=0;x<1024;x+=64){g.save();g.translate(x,0);g.beginPath();g.moveTo(0,0);g.lineTo(14,0);g.lineTo(40,72);g.lineTo(26,72);g.fill();g.beginPath();g.moveTo(40,184);g.lineTo(54,184);g.lineTo(28,256);g.lineTo(14,256);g.fill();
+  g.fillRect(20,88,10,80);g.restore()}
+ return c}
+const tc=treadCanvas();const tb=new THREE.CanvasTexture(tc);tb.wrapS=tb.wrapT=THREE.RepeatWrapping;tb.repeat.set(6,1);
+const tm=new THREE.CanvasTexture(tc);tm.wrapS=tm.wrapT=THREE.RepeatWrapping;tm.repeat.set(6,1);tm.encoding=THREE.sRGBEncoding;
+const treadMat=new THREE.MeshStandardMaterial({color:0x1c1c20,map:tm,bumpMap:tb,bumpScale:.035,roughness:.9});
+const tread=new THREE.Mesh(new THREE.CylinderGeometry(1.004,1.004,.31,256,1,true),treadMat);tread.rotation.x=Math.PI/2;spin.add(tread);
+// sidewall labels (front face, +z)
+const lab=new THREE.Mesh(new THREE.RingGeometry(.64,1.0,180,1),new THREE.MeshStandardMaterial({map:sideTex,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));lab.position.z=.2635;spin.add(lab);
+const glowMat=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,color:new THREE.Color(R2),depthWrite:false,blending:THREE.AdditiveBlending});
+const glow=new THREE.Mesh(new THREE.RingGeometry(.64,1.0,180,1),glowMat);glow.position.z=.265;spin.add(glow);
+// rim
+const alloy=new THREE.MeshStandardMaterial({color:0x2b2c31,roughness:.28,metalness:1});const chrome=new THREE.MeshStandardMaterial({color:0xd7d7de,roughness:.12,metalness:1});
+const lip=new THREE.Mesh(new THREE.TorusGeometry(.625,.022,20,160),chrome);lip.position.z=.2;spin.add(lip);
+const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.42,96,1,true),new THREE.MeshStandardMaterial({color:0x111114,roughness:.5,metalness:.8,side:THREE.DoubleSide}));barrel.rotation.x=Math.PI/2;spin.add(barrel);
+for(let i=0;i<5;i++){const sg=new THREE.Shape();sg.moveTo(-.035,.12);sg.lineTo(.035,.12);sg.lineTo(.085,.6);sg.lineTo(-.085,.6);sg.closePath();
+ const sp=new THREE.Mesh(new THREE.ExtrudeGeometry(sg,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:3}),alloy);sp.position.z=.13;sp.rotation.z=i*Math.PI*2/5;spin.add(sp)}
+const hub=new THREE.Mesh(new THREE.CylinderGeometry(.15,.16,.07,64),alloy);hub.rotation.x=Math.PI/2;hub.position.z=.17;spin.add(hub);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.03,48),chrome);cap.rotation.x=Math.PI/2;cap.position.z=.21;spin.add(cap);
+for(let i=0;i<5;i++){const a=i*Math.PI*2/5+Math.PI/5;const n=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.04,6),chrome);n.rotation.x=Math.PI/2;n.position.set(.1*Math.sin(a),.1*Math.cos(a),.2);spin.add(n)}
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.025,96),new THREE.MeshStandardMaterial({color:0x6d6d72,roughness:.35,metalness:1}));disc.rotation.x=Math.PI/2;disc.position.z=.02;spin.add(disc);
+const caliper=new THREE.Mesh(new THREE.BoxGeometry(.2,.34,.12),new THREE.MeshStandardMaterial({color:new THREE.Color(R),roughness:.35,metalness:.3,emissive:new THREE.Color(R),emissiveIntensity:.15}));caliper.position.set(.33,.24,.05);caliper.rotation.z=-.6;tyre.add(caliper);
+
+/* ---------- stage ---------- */
+const FLOOR=-1.0;
+const mirror=new THREE.Reflector(new THREE.PlaneGeometry(60,60),{textureWidth:1024,textureHeight:1024,color:0x1a1a1e});mirror.rotation.x=-Math.PI/2;mirror.position.y=FLOOR-.002;scene.add(mirror);
+const gloss=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x020203,roughness:.45,metalness:.1,transparent:true,opacity:.86}));gloss.rotation.x=-Math.PI/2;gloss.position.y=FLOOR;scene.add(gloss);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshBasicMaterial({color:0x000000}));wall.position.set(0,6,-9);scene.add(wall);
+const halo=new THREE.Mesh(new THREE.CircleGeometry(2.6,64),new THREE.MeshBasicMaterial({color:new THREE.Color(R).multiplyScalar(.5),transparent:true,opacity:.55}));halo.position.set(0,.4,-8.9);scene.add(halo);
+const strip=new THREE.Mesh(new THREE.BoxGeometry(14,.025,.025),new THREE.MeshBasicMaterial({color:new THREE.Color(R2).multiplyScalar(2)}));strip.position.set(0,FLOOR+.01,-4);scene.add(strip);
+scene.add(new THREE.HemisphereLight(0x8a8aa0,0x080808,.12));
+const key=new THREE.SpotLight(0xffffff,3.2,30,.4,.75);key.position.set(-5,6,6);scene.add(key);
+const raking=new THREE.DirectionalLight(0xffffff,.9);raking.position.set(4,3,2);scene.add(raking);
+const redL=new THREE.PointLight(0xff1530,3,9);redL.position.set(3,0,-2);scene.add(redL);
+// snow
+const sg=new THREE.BufferGeometry();const sp=[];for(let i=0;i<900;i++)sp.push((Math.random()-.5)*14,Math.random()*10-1,(Math.random()-.5)*10);sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+const snowM=new THREE.PointsMaterial({color:0xffffff,size:.03,transparent:true,opacity:0,depthWrite:false});const snow=new THREE.Points(sg,snowM);scene.add(snow);
+// tread depth gauge
+const gauge=new THREE.Group();scene.add(gauge);
+const gb=new THREE.Mesh(new THREE.BoxGeometry(.16,.34,.07),new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.4,metalness:.6}));gb.position.y=.3;
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(.12,.07),new THREE.MeshBasicMaterial({color:new THREE.Color(R2).multiplyScalar(1.6)}));scr.position.set(0,.36,.036);
+const pin=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.9,16),chrome);pin.position.y=.45;gauge.add(pin);const tipR=new THREE.Mesh(new THREE.TorusGeometry(.03,.006,12,48),new THREE.MeshBasicMaterial({color:new THREE.Color(R2).multiplyScalar(2)}));tipR.rotation.x=Math.PI/2;tipR.position.y=.02;gauge.add(tipR);
+gauge.visible=false;
+
+/* ---------- helpers ---------- */
+function look(p,t){cam.position.copy(p);cam.lookAt(t)}
+function camL(a,b,ta,tb,p){look(a.clone().lerp(b,p),ta.clone().lerp(tb,p))}
+function tokWorld(which,k){const ang=LAY[which],idx=TOK[k];let b=0;idx.forEach(i=>b+=ang[i]);b/=idx.length;const r=which==='top'?820/1024:830/1024;
+ const loc=which==='top'?V(r*Math.sin(b),r*Math.cos(b),.27):V(-r*Math.sin(b),-r*Math.cos(b),.27);return spin.localToWorld(loc)}
+function tokPose(which,k,dist=1.25){tyre.updateMatrixWorld(true);const p=tokWorld(which,k);const nrm=V(0,0,1).applyQuaternion(tyre.quaternion);
+ const side=V(1,0,0).applyQuaternion(tyre.quaternion);const pos=p.clone().add(nrm.multiplyScalar(dist)).add(side.multiplyScalar(.18)).add(V(0,which==='top'?-.05:.12,0));
+ return [pos,p.clone().add(V(0,which==='top'?.17:.17,0))]}
+function pose(t){tyre.position.set(0,0,0);tyre.rotation.set(0,0,0);spin.rotation.z=0}
+
+/* ---------- 2D overlay ---------- */
+function lines(arr,fg,y0,size,lt,gap,w=900){let s='';arr.forEach((l,i)=>{const t0=i*0.18;const p=back((lt-t0)/0.28);if(lt<t0)return;const y=y0+i*gap;
+  s+=`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" style="paint-order:stroke" stroke="rgba(0,0,0,.6)" stroke-width="10" transform="translate(540 ${y-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+const LT=(txt,fg,y,size,lt)=>{if(lt<0)return '';const p=back(lt/0.35);return `<text x="540" y="${y}" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="${size}" font-weight="900" fill="${fg}" style="paint-order:stroke" stroke="rgba(0,0,0,.5)" stroke-width="12" transform="translate(540 ${y-size/3}) scale(${0.5+0.5*p}) translate(-540 ${-(y-size/3)})">${txt}</text>`};
+function echo(txt,fg,lt,size=150,y=960){let s='';for(let i=0;i<9;i++){if(i===4)continue;const off=(i-4)*size*0.82;const p=ease((lt-Math.abs(i-4)*0.04)/0.3);
+  s+=`<text x="540" y="${y+off*p}" text-anchor="middle" font-size="${size}" font-weight="900" fill="none" stroke="${fg}" stroke-width="3" opacity="${(1-Math.abs(i-4)/5)*p*.8}">${txt}</text>`}
+ return s+`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text>`}
+function stamp(txt,t,y,col=R2){if(t<0)return '';const p=back(t/0.3);return `<g transform="translate(540 ${y}) rotate(-6) scale(${2-p})" opacity="${cl(p)}"><rect x="-410" y="-80" width="820" height="140" rx="20" fill="rgba(0,0,0,.35)" stroke="${col}" stroke-width="13"/><text y="28" text-anchor="middle" font-size="74" font-weight="900" fill="${col}">${txt}</text></g>`}
+const SH=`<defs><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".88"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="bb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
+const topShade=(h=900)=>`<rect width="1080" height="${h}" fill="url(#tb)"/>`,botShade=()=>`<rect y="1100" width="1080" height="820" fill="url(#bb)"/>`;
+const code=(hl)=>{const parts=[['205','w'],['/',''],['55','h'],[' R',''],['16','d'],[' ',''],['91','l'],['V','v']];
+ return `<text x="540" y="1560" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="78" font-weight="900" font-family="TJL">`+parts.map(([s,k])=>`<tspan fill="${k&&k===hl?R2:'#6e6e76'}">${s.replace(/ /g,' ')}</tspan>`).join('')+`</text>`};
+
+/* ---------- scenes ---------- */
+let gl=0;
+function S_hook(t){setHL(null);snowM.opacity=0;gauge.visible=false;
+ const p=io(t/1.5);const x=3.6*(1-p);tyre.position.set(x,0,0);tyre.rotation.y=-.55;spin.rotation.z=x/1.0;
+ camL(V(1.9,-.55,4.1),V(1.2,-.35,3.4),V(.4,-.1,0),V(0,.05,0),io(t/3.5));
+ return topShade(820)+lines(['الأرقام اللي على إطارك…'],W,390,82,t-.2,0)+lines(['بتحكيلك إذا سيارتك','جاهزة للشتا'],R2,540,98,t-.6,118)}
+function S_read(t){setHL({which:'top',k:'w'});glowMat.color.copy(new THREE.Color(R2)).multiplyScalar(0);
+ tyre.position.set(0,0,0);tyre.rotation.y=-.55*(1-io(t/1));spin.rotation.z=0;
+ camL(V(1.2,-.35,3.4),V(.25,.1,2.7),V(0,.05,0),V(0,.2,0),io(t/1));
+ return `<rect width="1080" height="1920" fill="#000" opacity=".35"/>`+echo('اقرأها معنا',W,t,140)}
+function S_tok(which,k,prev,big,txt,extra){return t=>{tyre.position.set(0,0,0);tyre.rotation.y=Math.sin(t*.5)*.03;spin.rotation.z=0;snowM.opacity=0;gauge.visible=false;
+ setHL({which,k});glowMat.color.copy(new THREE.Color(R2)).multiplyScalar(t<.35?0:1.6+.4*Math.sin(t*6));
+ const [p1,t1]=tokPose(which,k);const [p0,t0]=prev?tokPose(prev[0],prev[1]):[V(.25,.1,2.7),V(0,.2,0)];
+ camL(p0,p1,t0,t1,io(t/.6));
+ return topShade(760)+LT(big,R2,470,220,t)+lines(txt,W,630,74,t-.3,96)+(extra?extra(t):'')}}
+function S_lv(t){const a=t<1.6;const f=a?S_tok('top','l',['top','d'],'91',['كل إطار بيحمل لحد 615 كغ']):S_tok('top','v',['top','l'],'V',['سرعة لحد 240 كم/س']);return f(a?t:t-1.6)}
+function S_dot(t){const f=S_tok('bot','y',['top','v'],'2321',['آخر 4 أرقام بعد DOT','= الأسبوع 23 من سنة 2021']);return f(t)+stamp('عمره 5 سنين؟ افحصه',t-1.9,1480)}
+function S_tread(t){setHL(null);glowMat.color.setScalar(0);snowM.opacity=0;tyre.position.set(0,0,0);tyre.rotation.y=-1.25;spin.rotation.z=t*.04;
+ gauge.visible=true;const d=io((t-.5)/.7);gauge.position.set(0,1.0+.5*(1-d)-.012*d,.0);gauge.rotation.y=-1.25;
+ camL(V(1.4,1.7,1.9),V(.75,1.45,1.25),V(0,.95,0),V(0,1.05,0),io(t/1.2));
+ const rd=t>1.2?`<g transform="translate(540 1430)"><rect x="-220" y="-80" width="440" height="150" rx="22" fill="#0d0d10" stroke="${R2}" stroke-width="6"/><text y="35" text-anchor="middle" direction="ltr" font-family="TJL" font-size="100" font-weight="900" fill="${R2}">${(Math.max(1.6,4.5-3.2*ease((t-1.2)/.9))).toFixed(1)} mm</text></g>`:'';
+ return topShade(820)+lines(['عمق النقشة أقل من 1.6 ملم؟'],W,390,72,t,0)+lines(['لازم يتغيّر'],R2,530,112,t-.35,0)+lines(['عالمطر بيزحلق وما بيمسك'],W,670,64,t-.9,0)+botShade()+rd}
+function S_winter(t){setHL(null);glowMat.color.setScalar(0);gauge.visible=false;snowM.opacity=.85*ease(t/.4);tyre.position.set(0,0,0);tyre.rotation.y=-.7+t*.25;spin.rotation.z=-t*6;
+ camL(V(-2.8,.3,4.4),V(-1.6,.1,4.9),V(0,0,0),V(0,0,0),io(t/1.5));return echo('جاهز للشتا؟',W,t,140,960)}
+function S_end(t){snowM.opacity=.85;gauge.visible=false;setHL(null);tyre.position.set(0,0,0);tyre.rotation.y=-.6+t*.12;spin.rotation.z=-t*.6;
+ camL(V(0,.2,5.2),V(0,.35,6.8),V(0,-.1,0),V(0,-.1,0),io(t/4));const p=back(t/.45);
+ return `<rect width="1080" height="1920" fill="#000" opacity="${.3+.4*ease(t/.6)}"/>`
+ +`<g transform="translate(540 470) scale(${p})"><image href="logo_w.png" x="-380" y="-78" width="760" height="156"/></g>`
+ +lines(['بدك إطار مناسب لسيارتك؟'],W,740,74,t-.3,0)
+ +`<g opacity="${ease((t-.7)/.4)}"><rect x="130" y="840" width="820" height="130" rx="65" fill="${R}"/><text x="540" y="925" text-anchor="middle" font-size="58" font-weight="900" fill="${W}">ابعتلنا المقاس على واتساب</text>
+ <text x="540" y="1060" text-anchor="middle" font-size="60" font-weight="900" fill="${W}" direction="ltr">0785040907</text></g>`
+ +`<g opacity="${ease((t-1.2)/.4)}"><text x="540" y="1200" text-anchor="middle" font-size="62" font-weight="900" fill="${W}">أو تصفّح قسم الإطارات</text><text x="540" y="1285" text-anchor="middle" font-size="62" font-weight="900" fill="${R2}">بتطبيق كارانتيم</text>
+ <text x="540" y="1420" text-anchor="middle" font-size="42" font-weight="800" fill="${G}">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[[7,S_hook],[2,S_read],
+ [5,S_tok('top','w',null,'205',['عرض الإطار بالملّيمتر'])],
+ [5,S_tok('top','h',['top','w'],'55',['ارتفاع الجنب','يعني 55٪ من العرض'])],
+ [5,S_tok('top','d',['top','h'],'16',['قطر الجنط بالإنش'])],
+ [7,S_lv],[7,S_dot],[7,S_tread],[3,S_winter],[8,S_end]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;
+ snow.position.y=-((t*.6)%4);let s=SH+SC[i][1](lt);comp.render();
+ if(i>0&&lt<0.1)s+=`<rect width="1080" height="1920" fill="#fff" opacity="${0.3*(1-lt/0.1)}"/>`;
+ if(t<0.2)s+=`<rect width="1080" height="1920" fill="#000" opacity="${1-t/0.2}"/>`;
+ document.getElementById('st').innerHTML=s}
+let ready=false;window.isReady=()=>ready;
+Promise.all([document.fonts.load('900 132px TJL','205/55 R16 91V DOT'),document.fonts.load('800 58px TJL','RADIAL'),document.fonts.load('900 80px TJ','الإطار')]).then(()=>{curHL='x';setHL(null);frame(0);ready=true});
+</script></body></html>
