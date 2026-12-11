@@ -1,0 +1,66 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#fff}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// "4 جمل بيحكيها كل سوّاق" — white, kinetic quotes struck through in red on the beat. 128 BPM.
+const R='#D0102C',W='#FFFFFF',K='#111114',G='#8E8E96',P='#F7F6F3',BPM=128,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter><filter id="sh"><feDropShadow dx="0" dy="22" stdDeviation="16" flood-opacity=".25"/></filter></defs>`;
+function pop(txt,x,y,size,fill,lt,t0=0,w=900){const p=back((lt-t0)/0.28);if(lt<t0)return '';
+ return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fill}" opacity="${cl(p*1.5)}" transform="translate(${x} ${y-size/3}) scale(${0.6+0.4*p}) translate(${-x} ${-(y-size/3)})">${txt}</text>`}
+function lines(arr,fill,y0,size,lt,gap,t0=0){return arr.map((l,i)=>pop(l,540,y0+i*gap,size,fill,lt,t0+i*0.16)).join('')}
+function prod(img,w,h,x,y,lt,t0,dir=1){const p=ease((lt-t0)/0.45);if(lt<t0)return '';const yy=y+(1-p)*700,fl=Math.sin(lt*2.6+x)*8;
+ return `<g transform="translate(${x} ${yy+fl}) rotate(${dir*(1-p)*25+Math.sin(lt*2+x)*2.5})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/></g>`}
+// speech bubble with the "driver's line". k = 0 (big, centre) .. 1 (small, top, struck)
+function bubble(n,q,k,strike){const s=1-0.42*k, cy=820-(820-470)*k;const h=120+q.length*112,w=920;
+ let g=`<g transform="translate(540 ${cy}) scale(${s})">`;
+ g+=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="56" fill="${P}" stroke="${K}" stroke-width="6"/>`;
+ g+=`<path d="M210 ${h/2-4} l70 0 l40 80 z" fill="${P}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><rect x="212" y="${h/2-10}" width="66" height="14" fill="${P}"/>`;
+ g+=`<circle cx="${w/2-30}" cy="${-h/2}" r="58" fill="${R}"/><text x="${w/2-30}" y="${-h/2+50}" font-size="130" font-weight="900" fill="${W}" text-anchor="middle">«</text>`;
+ q.forEach((l,i)=>{g+=`<text x="0" y="${-h/2+150+i*112}" text-anchor="middle" font-size="92" font-weight="900" fill="${K}">${l}</text>`});
+ if(strike>0){const L=w-120;g+=`<line x1="${L/2}" y1="0" x2="${L/2-L*ease(strike)}" y2="0" stroke="${R}" stroke-width="22" stroke-linecap="round"/>`}
+ g+='</g>';
+ return g}
+function tag(n,lt){const p=back(lt/0.3);return `<g transform="translate(540 330) scale(${p})"><rect x="-120" y="-50" width="240" height="84" rx="42" fill="${K}"/><text x="0" y="12" text-anchor="middle" font-size="48" font-weight="900" fill="${W}" direction="ltr">${n} / 4</text></g>`}
+function quote(n,q){return (t)=>tag(n,t)+`<g opacity="${cl(t/0.12)}" transform="translate(0 ${(1-back(t/0.35))*120})">${bubble(n,q,0,0)}</g>`}
+function truth(n,q,ans,prods){return (t)=>{const k=ease(t/0.3);
+ let s=tag(n,9)+bubble(n,q,k,cl((t-0.2)/0.3));
+ // red X stamp
+ const sp=back((t-0.35)/0.25);if(t>0.35)s+=`<g transform="translate(905 410) rotate(-12) scale(${sp})"><circle r="62" fill="${R}"/><path d="M-24 -24 L24 24 M24 -24 L-24 24" stroke="${W}" stroke-width="16" stroke-linecap="round"/></g>`;
+ s+=pop(ans[0],540,860,112,R,t,0.45)+pop(ans[1],540,990,84,K,t,0.62);
+ if(ans[2])s+=pop(ans[2],540,1095,84,K,t,0.78);
+ prods.forEach((p,i)=>s+=prod(p[0],p[1],p[2],p[3],p[4],t,0.9+i*0.15,i%2?1:-1));
+ return s}}
+const SC=[
+ [6,(t)=>pop('4 جمل',540,820,300,R,t)+pop('بيحكيها كل سوّاق',540,1010,104,K,t,0.35)+pop('…وبتطلع غلط',540,1150,104,K,t,0.6)
+   +`<rect x="300" y="1190" width="${480*ease((t-0.9)/0.3)}" height="14" rx="7" fill="${R}"/>`],
+ [5,quote(1,['الزيت لسا نظيف…','لونه مش أسود'])],
+ [6,truth(1,['الزيت لسا نظيف…','لونه مش أسود'],['اللون مش المقياس','غيّر زيتك كل','5 أشهر تقريباً'],[['o_tot.png',230,330,390,1400],['o_shell.png',190,360,690,1400]])],
+ [5,quote(2,['بغيّر الزيت بس…','الفلتر لسا منيح'])],
+ [6,truth(2,['بغيّر الزيت بس…','الفلتر لسا منيح'],['الزيت والفلاتر','بيتغيّروا مع بعض'],[['o_ofilt.png',340,257,380,1400],['o_afilt.png',320,237,700,1420]])],
+ [5,quote(3,['أي قطعة بتركب…','المهم تركب'])],
+ [6,truth(3,['أي قطعة بتركب…','المهم تركب'],['مش المهم تركب!','المهم تكون لسيارتك','مطابقة برقم الشاصي'],[['c_denso2.png',300,257,390,1400],['c_mobis.png',290,275,700,1410]])],
+ [5,quote(4,['البريك؟','لما يصفّر بشوفه'])],
+ [6,truth(4,['البريك؟','لما يصفّر بشوفه'],['لا تستنى الصفير','افحص فحمات البريك'],[['c_ak.png',380,260,380,1400],['c_textar.png',330,252,710,1410]])],
+ [4,(t)=>lines(['وإنت…','كم وحدة منهم','حكيتها؟'],K,760,130,t,160)+pop('اكتبلنا بالتعليقات',540,1260,72,R,t,0.6)],
+ [8,(t)=>{const p=back(t/0.4);let s=`<g transform="translate(540 600) scale(${p})" filter="url(#blk)"><image href="logo_w.png" x="-380" y="-78" width="760" height="155"/></g>`;
+   s+=lines(['قطع أصلية','مطابقة برقم الشاصي'],K,860,96,t-0.3,120);
+   const c=ease((t-0.9)/0.4);s+=`<g opacity="${c}" transform="translate(0 ${(1-c)*40})"><rect x="110" y="1090" width="860" height="96" rx="48" fill="${P}" stroke="${K}" stroke-width="4"/><text x="540" y="1156" text-anchor="middle" font-size="40" font-weight="900" fill="${K}">دفع عند الاستلام · توصيل لكل المحافظات</text></g>`;
+   const d=back((t-1.3)/0.4);if(t>1.3)s+=`<g transform="translate(540 1330) scale(${d})"><rect x="-330" y="-70" width="660" height="140" rx="70" fill="${R}"/><text x="0" y="22" text-anchor="middle" font-size="62" font-weight="900" fill="${W}">حمّل كارانتيم</text></g>`;
+   return s}]
+];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.5;
+window.CUTS=ST.map(x=>+(x*B).toFixed(3)); window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;
+ let s=DEF+`<rect width="1080" height="1920" fill="${W}"/>`;
+ // red side bar wipe on each cut (brand accent)
+ const wp=lt<0.25&&i>0?Math.sin(Math.PI*lt/0.25):0;s+=`<rect x="${1080-1080*wp}" width="1080" height="1920" fill="${R}" opacity="${wp>0?1:0}"/>`;
+ s+=`<g opacity="${cl((lt-0.08)/0.08)+ (i===0?1:0)}">${SC[i][1](lt)}</g>`;
+ document.getElementById('st').innerHTML=s;}
+frame(0);
+</script></body></html>
