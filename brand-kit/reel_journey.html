@@ -1,0 +1,77 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ;background:#fff}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const R='#D0102C',W='#FFFFFF',K='#111114',BPM=118,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter><filter id="sh"><feDropShadow dx="0" dy="24" stdDeviation="18" flood-opacity=".28"/></filter></defs>`;
+// scenes: [beats, bg, render(lt, bl) ] lt=seconds local, bl=beats local
+function lines(arr,fg,y0,size,lt,gap){ // arr of strings, each line pops on a sub-beat
+ let s='';arr.forEach((l,i)=>{const t0=i*0.18;const p=back((lt-t0)/0.28);if(lt<t0)return;
+  s+=`<text x="540" y="${y0+i*gap}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" transform="translate(540 ${y0+i*gap-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y0+i*gap-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,x0,y0,x1,y1,lt,dur=0.45,rot=-18){const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3)*8;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)+Math.sin(lt*2)*3})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function echo(txt,fg,lt,size=150){let s='';const n=9;
+ for(let i=0;i<n;i++){const off=(i-4)*size*0.82;const p=ease((lt-Math.abs(i-4)*0.04)/0.3);if(i===4)continue;
+  s+=`<text x="540" y="${980+off*p}" text-anchor="middle" font-size="${size}" font-weight="900" fill="none" stroke="${fg}" stroke-width="3" opacity="${(1-Math.abs(i-4)/5)*p}">${txt}</text>`}
+ s+=`<text x="540" y="980" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text>`;return s}
+function check(txt,bg,fg,lt){const p=back(lt/0.35);
+ return `<g transform="translate(540 760) scale(${p})"><circle r="120" fill="${fg}"/><path d="M-52 4 L-14 42 L58 -40" stroke="${bg}" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="${200*(1-ease((lt-0.15)/0.3))}"/></g>`+lines(txt,fg,1060,96,lt-0.2,118)}
+
+function big(txt,fg,lt,y=1080,size=330){const p=back(lt/0.35);return `<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.5+0.5*p}) translate(-540 ${-(y-size/3)})" direction="rtl">${txt}</text>`}
+function shake(t,str){const a=str*Math.exp(-t*3);return `translate(${(Math.sin(t*90)*a).toFixed(1)} ${(Math.cos(t*77)*a).toFixed(1)})`}
+function num(n,t,bg=R,fg=W){const p=back(t/0.3);return `<g transform="translate(540 520) scale(${p})"><circle r="95" fill="${bg}"/><text y="40" text-anchor="middle" font-size="120" font-weight="900" fill="${fg}">${n}</text></g>`}
+
+const LT=(txt,fg,y,size,lt,extra='')=>{const p=back(lt/0.35);return `<text x="540" y="${y}" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="${size}" font-weight="900" fill="${fg}" ${extra} transform="translate(540 ${y-size/3}) scale(${0.5+0.5*p}) translate(-540 ${-(y-size/3)})">${txt}</text>`};
+function cans(t){return fly('o_kixx.png',400,250,2400,250,1420,t,0.45,-16)+fly('o_tot.png',400,830,2450,830,1420,t-0.1,0.45,16)+fly('o_shell.png',440,540,2500,540,1370,t-0.2,0.45,0)}
+function cross(t,y=1330){const p=ease(t/0.25);return `<line x1="300" y1="${y+140}" x2="${300+480*p}" y2="${y+140-280*p}" stroke="${R}" stroke-width="34" stroke-linecap="round"/>`}
+function stamp(txt,t,y=1260,col=R){const p=back((t)/0.3);if(t<0)return '';return `<g transform="translate(540 ${y}) rotate(-8) scale(${2-p})" opacity="${cl(p)}"><rect x="-260" y="-85" width="520" height="150" rx="20" fill="none" stroke="${col}" stroke-width="14"/><text y="35" text-anchor="middle" font-size="100" font-weight="900" fill="${col}">${txt}</text></g>`}
+function tag(txt,t,bg,fg,y=700){const p=back(t/0.3);return `<g transform="translate(540 ${y}) scale(${p})"><rect x="-330" y="-95" width="660" height="150" rx="75" fill="${bg}"/><text y="22" text-anchor="middle" font-size="96" font-weight="900" fill="${fg}">${txt}</text></g>`}
+function counter(t,fg){const k=Math.min(5,1+Math.floor(cl(t,0,9)/0.32));const p=back((t-(k-1)*0.32)/0.2);
+ let s=`<text x="540" y="1180" text-anchor="middle" font-size="90" font-weight="900" fill="${fg}" opacity=".8">محل رقم</text>`;
+ s+=`<text x="540" y="1440" text-anchor="middle" font-size="260" font-weight="900" fill="${fg}" transform="translate(540 1360) scale(${0.6+0.4*p}) translate(-540 -1360)">${k}</text>`;
+ for(let i=0;i<5;i++)s+=`<circle cx="${380+i*80}" cy="1520" r="18" fill="${fg}" opacity="${i<k?1:.25}"/>`;return s}
+
+function box(t,closed,inner='',col=R,in2='#6E0816'){const c=ease(closed);return `<g filter="url(#sh)"><path d="M-260 -40 L260 -40 L230 -95 L-230 -95 Z" transform="translate(540 1400)" fill="${in2}"/></g>`+inner+`<g transform="translate(540 1400)"><path d="M-260 -40 L260 -40 L230 230 L-230 230 Z" fill="${col}"/><image href="logo_w.png" x="-170" y="70" width="340" height="70" opacity="${c}"/>
+ <g opacity="${cl(closed*4)}" transform="translate(0 ${-420*(1-c)})"><rect x="-275" y="-100" width="550" height="70" rx="10" fill="#A00C24"/><rect x="-40" y="-100" width="80" height="70" fill="#E8D9B0" opacity=".9"/></g></g>`}
+function drop(img,w,x,t,y1=1300){if(t<0)return '';const p=cl(t/0.45);const y=-300+(y1+300)*p*p;const sc=1-0.35*cl((t-0.45)/0.2);const op=1-cl((t-0.5)/0.15);
+ return `<g transform="translate(${x} ${y}) scale(${sc})" opacity="${op}" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}"/></g>`}
+function vin(t){let s='';const k=Math.min(17,Math.floor(cl(t,0,9)/0.06));
+ for(let i=0;i<17;i++){const col=i%9,row=Math.floor(i/9);const x=540+(4-col)*92-(row?-46:0),y=1140+row*120;const on=i<k;
+  s+=`<rect x="${x-38}" y="${y-50}" width="76" height="96" rx="14" fill="${on?R:'none'}" stroke="${on?R:'#BDBDC4'}" stroke-width="5"/>`;
+  if(on)s+=`<circle cx="${x}" cy="${y-2}" r="11" fill="${W}"/>`}
+ s+=`<text x="540" y="1400" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="62" font-weight="800" fill="${K}" opacity="${cl(t/0.3)}">${k} / 17</text>`;return s}
+const GOV=['عمّان','إربد','الزرقاء','البلقاء','المفرق','جرش','عجلون','مادبا','الكرك','الطفيلة','معان','العقبة'];
+function govs(t){let s='';const k=Math.min(12,Math.floor(cl(t,0,9)/0.17)+1);
+ GOV.forEach((g,i)=>{if(i>=k)return;const col=i%3,row=Math.floor(i/3);const x=540+(1-col)*300,y=960+row*135;const p=back((t-i*0.17)/0.25);
+  s+=`<g transform="translate(${x} ${y}) scale(${p})"><rect x="-135" y="-52" width="270" height="94" rx="47" fill="${W}"/><text y="18" text-anchor="middle" font-size="50" font-weight="900" fill="${R}">${g}</text></g>`});
+ const p=back((t-(k-1)*0.17)/0.2);
+ s+=`<text x="540" y="1560" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="120" font-weight="900" fill="${W}" transform="translate(540 1520) scale(${0.7+0.3*p}) translate(-540 -1520)">${k} / 12</text>`;
+ const tx=-150+1380*cl(t/2.6);s+=`<g transform="translate(${tx} 1640)" opacity=".9"><rect x="-70" y="-50" width="100" height="60" rx="8" fill="${W}"/><path d="M30 -32 L62 -32 L80 -8 L80 10 L30 10 Z" fill="${W}"/><circle cx="-40" cy="16" r="14" fill="${K}"/><circle cx="52" cy="16" r="14" fill="${K}"/></g>`;
+ return s}
+function door(t){const p=back(t/0.35);return `<g transform="translate(540 1300) scale(${p})"><rect x="-150" y="-200" width="300" height="400" rx="16" fill="none" stroke="${K}" stroke-width="16"/><circle cx="95" cy="10" r="16" fill="${R}"/></g>`+
+ (t>0.6?`<text x="${830+Math.sin(t*30)*4}" y="1150" font-size="64" font-weight="900" fill="${R}" text-anchor="middle" opacity="${cl((t-0.6)/0.1)}">طق طق</text>`:'')}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 680) scale(${p})"><image href="logo_w.png" x="-400" y="-82" width="800" height="164"/></g>`+lines(['من تلفونك…','لباب بيتك'],W,940,110,t-0.3,135)+`<g opacity="${ease((t-0.8)/0.4)}"><rect x="200" y="1200" width="680" height="110" rx="55" fill="${W}"/><text x="540" y="1272" text-anchor="middle" font-size="54" font-weight="900" fill="${R}">اطلب من التطبيق</text><text x="540" y="1410" text-anchor="middle" font-size="44" font-weight="800" fill="${W}" opacity=".85">مطابق برقم الشاصي · دفع عند الاستلام</text></g>`}
+const SC=[
+ [5,R,(t)=>lines(['كبست «اطلب»…','وبعدين؟ 📦'],W,700,112,t,150)+lines(['رحلة طلبك بـ 4 خطوات'],W,1150,78,t-0.7,0)+box(t,0,drop('o_tot.png',360,540,t-1.2),K,'#000')],
+ [6,W,(t)=>num(1,t)+tag('رقم الشاصي',t-0.15,K,W)+lines(['أول إشي… بنطابق','القطعة مع سيارتك'],K,880,80,t-0.4,105)+(t>0.9?vin(t-0.9):'')+stamp('مطابق ✓',t-2.2,1540)],
+ [6,K,(t)=>num(2,t,W,K)+tag('التجهيز',t-0.15,R,W)+lines(['زيت أصلي','+ فلتر زيت + فلتر هوا'],W,880,84,t-0.4,110)+box(t,cl((t-2.1)/0.3),drop('o_tot.png',330,540,t-0.8)+drop('o_ofilt.png',260,400,t-1.2)+drop('o_afilt.png',260,690,t-1.55))],
+ [7,R,(t)=>num(3,t,W,R)+tag('التوصيل',t-0.15,K,W)+lines(['لكل المحافظات'],W,840,68,t-0.4,0)+(t>0.6?govs(t-0.6):'')],
+ [6,W,(t)=>num(4,t)+tag('عند الباب',t-0.15,R,W)+lines(['بتستلم طلبك…','وبعدين بتدفع'],K,880,92,t-0.4,120)+door(t-0.8)+(t>1.8?`<g opacity="${cl((t-1.8)/0.2)}"><rect x="170" y="1550" width="740" height="110" rx="55" fill="${K}"/><text x="540" y="1624" text-anchor="middle" font-size="60" font-weight="900" fill="${W}">💵 دفع عند الاستلام</text></g>`:'')],
+ [5,K,(t)=>lines(['عندك سؤال؟'],W,800,120,t,0)+lines(['فريقنا جاهز','عالواتساب'],W,1020,90,t-0.4,115)+LT('0785040907',R,1380,120,t-0.9)],
+ [6,R,(t)=>endc(t)]
+];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>+(x*B).toFixed(3)); window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ const prev=SC[Math.max(0,i-1)][1];const wp=ease(lt/0.14);
+ let s=DEF+`<rect width="1080" height="1920" fill="${i?prev:sc[1]}"/><rect x="${(1-wp)*-1080}" width="1080" height="1920" fill="${sc[1]}"/>`;
+ s+=`<g opacity="${cl(lt/0.06)}">${sc[2](lt)}</g>`;
+ document.getElementById('st').innerHTML=s;}
+frame(0);
+</script></body></html>
