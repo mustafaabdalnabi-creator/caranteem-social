@@ -1,0 +1,84 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#F7F6F3}
+#st{position:absolute;inset:0}
+</style></head><body><div style="position:absolute;left:-9999px"><img src="o_tot.png"><img src="o_shell.png"><img src="o_kixx.png"><img src="o_valv.png"><img src="o_ofilt.png"><img src="o_afilt.png"><img src="logo_w.png"></div>
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// 15 Dec reel (Mustafa's idea): "فاتورة تغيير الزيت" — receipt that keeps growing (ref: perfume-bill reel). White, 108 BPM.
+const R='#C8102E',R2='#E0153A',K='#111114',P='#F7F6F3',G='#8E8E96',W='#FFFFFF',HL='rgba(200,16,46,.22)',GR='#1F9D55',BPM=108,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-opacity=".12"/></filter>
+<filter id="psh"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-opacity=".25"/></filter>
+<filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter></defs>`;
+// small gray kicker + big highlighted heading (highlighter width fitted after render)
+function head(kick,big,lt,col=K,size=104){let s='';
+ if(kick)s+=`<text x="540" y="380" text-anchor="middle" font-size="50" font-weight="800" fill="${G}" opacity="${ease(lt/0.25)}">${kick}</text>`;
+ if(lt>0.15){const p=back((lt-0.15)/0.3);s+=`<g class="hlg" data-p="${ease((lt-0.35)/0.3)}" transform="translate(540 520) scale(${0.7+0.3*p})" opacity="${cl(p*1.5)}"><rect class="hl" fill="${HL}"/><text class="ht" y="${size*0.35}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${col}">${big}</text></g>`}
+ return s}
+function img(h,w,ht,x,y,lt,f=''){if(lt<0)return '';const p=back(lt/0.35);return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${cl(p*1.4)}" filter="url(#psh)"><image href="${h}" x="${-w/2}" y="${-ht/2}" width="${w}" height="${ht}" preserveAspectRatio="xMidYMid meet" ${f}/></g>`}
+// generic line icons for the "market" bill (no brand packaging)
+const ICON={
+ oil:`<path d="M-22 -26 h30 l14 14 v38 h-44 z" fill="none" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M8 -26 v-10 h10" fill="none" stroke="${K}" stroke-width="6"/><path d="M-6 4 q6 -10 12 0 a6 6 0 0 1 -12 0z" fill="${K}"/>`,
+ flt:`<rect x="-22" y="-28" width="44" height="56" rx="8" fill="none" stroke="${K}" stroke-width="6"/><line x1="-22" x2="22" y1="-8" y2="-8" stroke="${K}" stroke-width="5"/><line x1="-22" x2="22" y1="8" y2="8" stroke="${K}" stroke-width="5"/>`,
+ air:`<rect x="-30" y="-22" width="60" height="44" rx="6" fill="none" stroke="${K}" stroke-width="6"/>${[-16,-4,8,20].map(x=>`<line x1="${x-2}" x2="${x-2}" y1="-14" y2="14" stroke="${K}" stroke-width="4"/>`).join('')}`,
+ plus:`<circle r="28" fill="none" stroke="${K}" stroke-width="6"/><path d="M-12 0h24M0 -12v24" stroke="${K}" stroke-width="6"/>`};
+function row(y,ic,label,sub,price,lt,mark){if(lt<0)return '';const p=ease(lt/0.3);
+ let s=`<g opacity="${p}" transform="translate(${(1-p)*-60} 0)"><g transform="translate(860 ${y})">${ICON[ic]}</g>`
+ +`<text x="800" y="${y+4}" text-anchor="start" font-size="56" font-weight="900" fill="${K}">${label}</text>`
+ +(sub?`<text x="800" y="${y+56}" text-anchor="start" font-size="40" font-weight="800" fill="${mark?R:G}">${sub}</text>`:'')
+ +`<text x="180" y="${y+20}" text-anchor="start" font-size="66" font-weight="900" fill="${K}" direction="ltr">${price}</text></g>`;
+ return s}
+function bill(n,lt,opts={}){const top=640;let s=`<g filter="url(#sh)"><rect x="120" y="${top}" width="840" height="900" rx="30" fill="${W}"/></g>`
+ +`<text x="540" y="${top+90}" text-anchor="middle" font-size="58" font-weight="900" fill="${K}">فاتورة 🧾</text><line x1="170" x2="910" y1="${top+130}" y2="${top+130}" stroke="${K}" stroke-width="3" stroke-dasharray="14 10"/>`;
+ const L=[['oil','زيت 4 لتر + فلتر زيت','العيار؟ «حط زي صاحبك» 🤷','33'],['air','فلتر هوا','','5'],['plus','إضافات','','2']];
+ L.forEach((r,i)=>{if(i<n)s+=row(top+240+i*150,r[0],r[1],r[2],r[3],i===n-1?lt-(opts.t0||0.5):9,i===0&&opts.mark)});
+ if(opts.mark&&n>=1){const q=back((lt-(opts.markT||0))/0.3);if(lt>(opts.markT||0))s+=`<g transform="translate(400 ${top+(n===1?520:625)}) rotate(-8) scale(${q})"><rect x="-120" y="-50" width="240" height="100" rx="14" fill="none" stroke="${R}" stroke-width="8"/><text y="22" text-anchor="middle" font-size="58" font-weight="900" fill="${R}">تحزير</text></g>`}
+ if(opts.total!=null){const tp=ease(lt/0.8);const v=Math.round(opts.from+(opts.total-opts.from)*tp);
+  s+=`<line x1="170" x2="910" y1="${top+700}" y2="${top+700}" stroke="${K}" stroke-width="3" stroke-dasharray="14 10"/>`
+  +`<rect x="150" y="${top+730}" width="780" height="130" rx="20" fill="${HL}" opacity="${ease((lt-0.6)/0.3)}"/>`
+  +`<text x="880" y="${top+815}" text-anchor="start" font-size="60" font-weight="900" fill="${K}">المجموع</text><text x="180" y="${top+822}" text-anchor="start" font-size="80" font-weight="900" fill="${R}" direction="ltr">${v} JD</text>`}
+ s+=`<text x="540" y="${top+960}" text-anchor="middle" font-size="34" font-weight="800" fill="${G}">* مثال من السوق</text>`;
+ return s}
+function hook(lt){return head('بدك تغيّر زيت لسيارتك؟','فاتورة الزيت 🧾',lt)+bill(0,lt)
+ +`<text x="540" y="1100" text-anchor="middle" font-size="74" font-weight="900" fill="${K}" opacity="${ease((lt-1.2)/0.3)}">ليش كل مرة</text><text x="540" y="1200" text-anchor="middle" font-size="74" font-weight="900" fill="${R}" opacity="${ease((lt-1.5)/0.3)}">بتطلع غير؟</text>`}
+function s2(lt){return head('صاحبك حكالك:','«حط 5W-30 زيي»',lt)+bill(1,lt,{t0:0.6})}
+function s3(lt){return head('بس سيارتك إلها مواصفات…','مش أي عيار بيركب!',lt,K,92)+bill(1,lt+9,{mark:true,markT:9.5})}
+function s4(lt){const n=lt<1.4?2:3;return head('والفاتورة بتكبر 📈','فلتر هوا… وإضافات',lt,K,96)+bill(n,lt,{t0:n===2?0.3:1.4,mark:true,markT:-1})}
+function s5(lt){return head('','المجموع: 40 دينار',lt,R)+bill(3,lt+9,{mark:true,markT:-1,total:40,from:33})}
+function x(cx,label,lt){if(lt<0)return '';const p=back(lt/0.3);return `<g transform="translate(${cx} 1000) scale(${p})"><circle r="150" fill="${W}" stroke="${K}" stroke-width="8"/><text y="40" text-anchor="middle" font-size="120" font-weight="900" fill="${K}">؟</text>`
+ +`<line x1="-170" y1="-90" x2="170" y2="90" stroke="${R}" stroke-width="18" stroke-linecap="round" opacity="${ease((lt-0.4)/0.2)}"/>`
+ +`<text y="250" text-anchor="middle" font-size="58" font-weight="900" fill="${K}">${label}</text></g>`}
+function s6(lt){return head('40 دينار…','على شو بتدفع؟',lt)+x(760,'العيار',lt-0.6)+x(320,'المصدر',lt-1.1)}
+function ck(y,label,lt){if(lt<0)return '';const p=ease(lt/0.25);return `<g opacity="${p}"><circle cx="860" cy="${y-16}" r="30" fill="${GR}"/><path d="M846 ${y-16} l10 10 l18 -20" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="805" y="${y}" text-anchor="start" font-size="50" font-weight="900" fill="${K}">${label}</text></g>`}
+function s7(lt){const top=620;let s=head('مع كارانتيم:','فاتورة أوضح ✅',lt)
+ +`<g filter="url(#sh)"><rect x="120" y="${top}" width="840" height="940" rx="30" fill="${W}"/></g><rect x="120" y="${top}" width="840" height="14" rx="7" fill="${R}"/>`
+ +img('o_shell.png',150,250,250,top+170,lt-0.3)+img('o_tot.png',170,250,430,top+170,lt-0.4)+img('o_kixx.png',170,250,620,top+170,lt-0.5)+img('o_valv.png',150,250,800,top+170,lt-0.6)
+ +img('o_ofilt.png',190,150,330,top+560,lt-1.6)+img('o_afilt.png',190,150,330,top+720,lt-1.9);
+ s+=ck(top+380,'4 لتر زيت أصلي',lt-0.9)+ck(top+470,'مطابق برقم الشاصي',lt-1.2)+ck(top+560,'فلتر زيت',lt-1.6)+ck(top+650,'فلتر هوا',lt-1.9)+ck(top+740,'توصيل لباب البيت',lt-2.2);
+ if(lt>2.7){const p=back((lt-2.7)/0.35);s+=`<line x1="170" x2="910" y1="${top+800}" y2="${top+800}" stroke="${K}" stroke-width="3" stroke-dasharray="14 10"/><g transform="translate(540 ${top+875}) scale(${p})"><rect x="-390" y="-58" width="780" height="116" rx="20" fill="${HL}"/><text y="24" text-anchor="middle" font-size="66" font-weight="900" fill="${R}">الباكجات من 24.90 دينار</text></g>`}
+ return s}
+function s8(lt){return head('وصلك الباكج لعندك؟','غيّره عند أي محطة',lt,K,96)
+ +`<text x="540" y="840" text-anchor="middle" font-size="96" font-weight="900" fill="${K}" opacity="${ease((lt-0.6)/0.3)}">قريبة عليك 🤝</text>`
+ +img('o_tot.png',300,420,370,1230,lt-0.9)+img('o_ofilt.png',250,190,690,1160,lt-1.1)+img('o_afilt.png',250,190,690,1360,lt-1.25)}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 480) scale(${p})"><image href="logo_w.png" x="-380" y="-77" width="760" height="154" filter="url(#blk)"/></g>`
+ +`<text x="540" y="740" text-anchor="middle" font-size="96" font-weight="900" fill="${K}" opacity="${ease((t-0.3)/0.3)}">خليك ذكي 😉</text>`
+ +`<text x="540" y="860" text-anchor="middle" font-size="64" font-weight="800" fill="${K}" opacity="${ease((t-0.5)/0.3)}">اطلب باكج زيت سيارتك</text>`
+ +(t>0.8?`<g opacity="${ease((t-0.8)/0.25)}" transform="translate(540 1060) scale(${0.8+0.2*back((t-0.8)/0.3)})"><rect x="-340" y="-62" width="680" height="124" rx="62" fill="${R}"/><text y="21" text-anchor="middle" font-size="58" font-weight="900" fill="${W}">اطلب من التطبيق</text></g>`:'')
+ +`<g opacity="${ease((t-1.1)/0.4)}"><text x="540" y="1250" text-anchor="middle" font-size="62" font-weight="900" fill="${K}">أو واتساب 0785040907</text><text x="540" y="1350" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[[6,hook],[6,s2],[5,s3],[6,s4],[5,s5],[5,s6],[8,s7],[5,s8],[6,endc]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
+function paper(){let s=`<rect width="1080" height="1920" fill="${P}"/>`;for(let y=120;y<1920;y+=64)s+=`<line x1="0" x2="1080" y1="${y}" y2="${y}" stroke="#000" stroke-opacity=".035"/>`;return s}
+function fit(){document.querySelectorAll('.hlg').forEach(g=>{const t=g.querySelector('.ht'),r=g.querySelector('.hl');const bb=t.getBBox();const p=+g.dataset.p;const w=bb.width+40;
+ r.setAttribute('x',bb.x+bb.width+20-w*p);r.setAttribute('y',bb.y+bb.height*0.45);r.setAttribute('width',w*p);r.setAttribute('height',bb.height*0.5);});}
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;
+ let s=DEF+paper()+`<g opacity="${cl(lt/0.06)}">${SC[i][1](lt)}</g>`;
+ if(i>0&&lt<0.1)s+=`<rect width="1080" height="1920" fill="${R}" opacity="${0.18*(1-lt/0.1)}"/>`;
+ document.getElementById('st').innerHTML=s;fit();}
+frame(0);
+</script></body></html>
