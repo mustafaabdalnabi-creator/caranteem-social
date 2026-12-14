@@ -1,4 +1,5 @@
 # Oil bill reel (15 Dec): bright E major pop, 108 BPM, seed 1515, I-V-vi-IV.
+# v2 (Mustafa: clearer story): chat pops, grade pills, then the bill.
 # Cash-register chings on every price line and totals, stamp on «تحزير», wrong-buzz on the X marks, pops on bottles, ticks on checkmarks.
 import numpy as np
 from scipy.io import wavfile
@@ -39,7 +40,7 @@ def hit():
     t=tt(.8);return lp(rng.standard_normal(len(t)),3000)*np.exp(-t*8)*.35+np.sin(2*np.pi*55*t)*np.exp(-t*6)*.6
 E2=82.41;r=lambda s:2**(s/12)
 prog=[(0,[0,4,7]),(7,[7,11,14]),(9,[9,12,16]),(5,[5,9,12])]
-CB=[0,6,12,17,23,28,33,41,46];CT=[b*B for b in CB]
+CB=[0,5,11,16,21,26,31,35,43,47];CT=[b*B for b in CB]
 for b in range(NB):
     t0=b*B;root,ch=prog[(b//4)%4]
     if b>=50:continue
@@ -52,17 +53,19 @@ for b in range(NB):
         for s in ch:add(keys(E2*4*r(s),B*1.8),t0+(B/2 if b%4==2 else 0),.12)
 for c in CT[1:]:add(hit(),c,.7)
 add(riser(CT[1]-0.2),0.2,1)
-add(ching(),CT[1]+0.6,1)
-add(stamp(),CT[2]+0.5,1)
-add(ching(),CT[3]+0.3,1);add(ching(),CT[3]+1.4,1)
-for k in range(6):add(tick(),CT[4]+k*0.13,.8)
-add(ching(),CT[4]+0.8,1.3)
-add(wrong(),CT[5]+1.0,1);add(wrong(),CT[5]+1.5,1)
-for d in (0.3,0.4,0.5,0.6):add(pop(),CT[6]+d,1)
-for d in (0.9,1.2,1.6,1.9,2.2):add(tick(),CT[6]+d,1)
-add(ching(),CT[6]+2.7,1.3)
-for d in (0.9,1.1,1.25):add(pop(),CT[7]+d,1)
-for s in (0,4,7,12):add(keys(E2*4*r(s),2.5),CT[8],.25)
+add(pop(),CT[1]+0.5,1.2);add(pop(),CT[1]+1.4,1.2)
+for d in (1.2,1.35,1.5):add(tick(),CT[2]+d,1)
+add(pop(),CT[2]+2.0,1)
+add(ching(),CT[3]+0.5,1);add(stamp(),CT[3]+1.4,1)
+add(ching(),CT[4]+0.3,1);add(ching(),CT[4]+1.4,1)
+for k in range(6):add(tick(),CT[5]+k*0.13,.8)
+add(ching(),CT[5]+0.8,1.3)
+add(wrong(),CT[6]+0.5,1);add(wrong(),CT[6]+1.0,1)
+for d in (0.3,0.4,0.5,0.6):add(pop(),CT[7]+d,1)
+for d in (0.9,1.2,1.6,1.9,2.2):add(tick(),CT[7]+d,1)
+add(ching(),CT[7]+2.7,1.3)
+for d in (0.9,1.1,1.25):add(pop(),CT[8]+d,1)
+for s in (0,4,7,12):add(keys(E2*4*r(s),2.5),CT[9],.25)
 out=out/np.abs(out).max()*.9
 fade=np.ones(n);fl=int(1.3*sr);fade[-fl:]=np.linspace(1,0,fl);out*=fade
 wavfile.write('music_oilbill.wav',sr,(out*32767).astype(np.int16))

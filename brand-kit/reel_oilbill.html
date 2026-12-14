@@ -35,7 +35,7 @@ function row(y,ic,label,sub,price,lt,mark){if(lt<0)return '';const p=ease(lt/0.3
  return s}
 function bill(n,lt,opts={}){const top=640;let s=`<g filter="url(#sh)"><rect x="120" y="${top}" width="840" height="900" rx="30" fill="${W}"/></g>`
  +`<text x="540" y="${top+90}" text-anchor="middle" font-size="58" font-weight="900" fill="${K}">فاتورة 🧾</text><line x1="170" x2="910" y1="${top+130}" y2="${top+130}" stroke="${K}" stroke-width="3" stroke-dasharray="14 10"/>`;
- const L=[['oil','زيت 4 لتر + فلتر زيت','العيار؟ «حط زي صاحبك» 🤷','33'],['air','فلتر هوا','','5'],['plus','إضافات','','2']];
+ const L=[['oil','زيت 4 لتر + فلتر زيت','العيار: تحزير ❓','33'],['air','فلتر هوا','','5'],['plus','إضافات','','2']];
  L.forEach((r,i)=>{if(i<n)s+=row(top+240+i*150,r[0],r[1],r[2],r[3],i===n-1?lt-(opts.t0||0.5):9,i===0&&opts.mark)});
  if(opts.mark&&n>=1){const q=back((lt-(opts.markT||0))/0.3);if(lt>(opts.markT||0))s+=`<g transform="translate(400 ${top+(n===1?520:625)}) rotate(-8) scale(${q})"><rect x="-120" y="-50" width="240" height="100" rx="14" fill="none" stroke="${R}" stroke-width="8"/><text y="22" text-anchor="middle" font-size="58" font-weight="900" fill="${R}">تحزير</text></g>`}
  if(opts.total!=null){const tp=ease(lt/0.8);const v=Math.round(opts.from+(opts.total-opts.from)*tp);
@@ -46,14 +46,30 @@ function bill(n,lt,opts={}){const top=640;let s=`<g filter="url(#sh)"><rect x="1
  return s}
 function hook(lt){return head('بدك تغيّر زيت لسيارتك؟','فاتورة الزيت 🧾',lt)+bill(0,lt)
  +`<text x="540" y="1100" text-anchor="middle" font-size="74" font-weight="900" fill="${K}" opacity="${ease((lt-1.2)/0.3)}">ليش كل مرة</text><text x="540" y="1200" text-anchor="middle" font-size="74" font-weight="900" fill="${R}" opacity="${ease((lt-1.5)/0.3)}">بتطلع غير؟</text>`}
-function s2(lt){return head('صاحبك حكالك:','«حط 5W-30 زيي»',lt)+bill(1,lt,{t0:0.6})}
-function s3(lt){return head('بس سيارتك إلها مواصفات…','مش أي عيار بيركب!',lt,K,92)+bill(1,lt+9,{mark:true,markT:9.5})}
+function bub(right,who,av,ls,y,lt,bg,fg){if(lt<0)return '';const p=back(lt/0.3);const w=right?780:640,h=60+ls.length*84;const x0=right?960-w:120;
+ let s=`<g opacity="${cl(p*1.5)}" transform="translate(${right?960:120} ${y}) scale(${0.6+0.4*p}) translate(${right?-960:-120} ${-y})">`
+ +`<circle cx="${right?905:175}" cy="${y-50}" r="42" fill="${W}" stroke="#ddd" stroke-width="3"/><text x="${right?905:175}" y="${y-34}" text-anchor="middle" font-size="46">${av}</text>`
+ +`<text x="${right?845:235}" y="${y-36}" text-anchor="${right?'start':'end'}" font-size="44" font-weight="900" fill="${right?G:R}">${who}</text>`
+ +`<g filter="url(#sh)"><rect x="${x0}" y="${y}" width="${w}" height="${h}" rx="40" fill="${bg}"/></g>`;
+ ls.forEach((l,i)=>{s+=`<text x="${right?915:x0+w-45}" y="${y+88+i*84}" text-anchor="start" font-size="62" font-weight="900" fill="${fg}">${l}</text>`});return s+'</g>'}
+function s2(lt){return head('أول سؤال:','شو العيار؟',lt)
+ +bub(true,'إنت','🙋‍♂️',['شو أحط زيت لسيارتي؟'],900,lt-0.5,W,K)
+ +bub(false,'صاحبك','🧔',['حط 5W-30 زيي…','كله واحد 🤷'],1260,lt-1.4,R,W)}
+function s3w(lt){let s=head('بس…','كل سيارة إلها عيار',lt,K,100)
+ +`<text x="540" y="760" text-anchor="middle" font-size="84" font-weight="900" fill="${R}" opacity="${ease((lt-0.5)/0.3)}">حسب مواصفاتها ✅</text>`
+ +`<text x="540" y="880" text-anchor="middle" font-size="58" font-weight="800" fill="${G}" opacity="${ease((lt-0.9)/0.3)}">مش حسب سيارة صاحبك 😅</text>`;
+ const g=['0W-20','5W-30','10W-40'];g.forEach((v,i)=>{const tl=lt-1.2-i*0.15;if(tl<0)return;const p=back(tl/0.3);const x=[780,540,300][i];
+  s+=`<g transform="translate(${x} 1200) scale(${p})" filter="url(#sh)"><rect x="-115" y="-80" width="230" height="160" rx="26" fill="${W}"/><text y="18" text-anchor="middle" font-size="56" font-weight="900" fill="${K}" direction="ltr">${v}</text></g>`});
+ if(lt>2.0){const q=back((lt-2.0)/0.3);s+=`<g transform="translate(540 1440) scale(${q})"><rect x="-330" y="-55" width="660" height="110" rx="55" fill="${K}"/><text y="20" text-anchor="middle" font-size="52" font-weight="900" fill="${W}">وحدة بس الصح لسيارتك</text></g>`}
+ return s}
+function s3b(lt){return head('وهيك بتبلّش الفاتورة:','زيت + فلتر زيت',lt,K,100)+bill(1,lt,{t0:0.5,mark:true,markT:1.4})}
 function s4(lt){const n=lt<1.4?2:3;return head('والفاتورة بتكبر 📈','فلتر هوا… وإضافات',lt,K,96)+bill(n,lt,{t0:n===2?0.3:1.4,mark:true,markT:-1})}
 function s5(lt){return head('','المجموع: 40 دينار',lt,R)+bill(3,lt+9,{mark:true,markT:-1,total:40,from:33})}
 function x(cx,label,lt){if(lt<0)return '';const p=back(lt/0.3);return `<g transform="translate(${cx} 1000) scale(${p})"><circle r="150" fill="${W}" stroke="${K}" stroke-width="8"/><text y="40" text-anchor="middle" font-size="120" font-weight="900" fill="${K}">؟</text>`
  +`<line x1="-170" y1="-90" x2="170" y2="90" stroke="${R}" stroke-width="18" stroke-linecap="round" opacity="${ease((lt-0.4)/0.2)}"/>`
  +`<text y="250" text-anchor="middle" font-size="58" font-weight="900" fill="${K}">${label}</text></g>`}
-function s6(lt){return head('40 دينار…','على شو بتدفع؟',lt)+x(760,'العيار',lt-0.6)+x(320,'المصدر',lt-1.1)}
+function xl(y,t,lt){if(lt<0)return '';const p=back(lt/0.3);return `<g transform="translate(540 ${y}) scale(${p})" opacity="${cl(p*1.5)}" filter="url(#sh)"><rect x="-420" y="-80" width="840" height="160" rx="30" fill="${W}"/><circle cx="330" cy="0" r="42" fill="${R}"/><path d="M314 -16 l32 32 M346 -16 l-32 32" stroke="${W}" stroke-width="9" stroke-linecap="round"/><text x="260" y="22" text-anchor="start" font-size="60" font-weight="900" fill="${K}">${t}</text></g>`}
+function s6(lt){return head('40 دينار…','على شو بتدفع؟',lt)+xl(900,'عيار بالتحزير',lt-0.5)+xl(1120,'زيت ما بتعرف مصدره',lt-1.0)}
 function ck(y,label,lt){if(lt<0)return '';const p=ease(lt/0.25);return `<g opacity="${p}"><circle cx="860" cy="${y-16}" r="30" fill="${GR}"/><path d="M846 ${y-16} l10 10 l18 -20" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="805" y="${y}" text-anchor="start" font-size="50" font-weight="900" fill="${K}">${label}</text></g>`}
 function s7(lt){const top=620;let s=head('مع كارانتيم:','فاتورة أوضح ✅',lt)
  +`<g filter="url(#sh)"><rect x="120" y="${top}" width="840" height="940" rx="30" fill="${W}"/></g><rect x="120" y="${top}" width="840" height="14" rx="7" fill="${R}"/>`
@@ -70,7 +86,7 @@ function endc(t){const p=back(t/0.45);return `<g transform="translate(540 480) s
  +`<text x="540" y="860" text-anchor="middle" font-size="64" font-weight="800" fill="${K}" opacity="${ease((t-0.5)/0.3)}">اطلب باكج زيت سيارتك</text>`
  +(t>0.8?`<g opacity="${ease((t-0.8)/0.25)}" transform="translate(540 1060) scale(${0.8+0.2*back((t-0.8)/0.3)})"><rect x="-340" y="-62" width="680" height="124" rx="62" fill="${R}"/><text y="21" text-anchor="middle" font-size="58" font-weight="900" fill="${W}">اطلب من التطبيق</text></g>`:'')
  +`<g opacity="${ease((t-1.1)/0.4)}"><text x="540" y="1250" text-anchor="middle" font-size="62" font-weight="900" fill="${K}">أو واتساب 0785040907</text><text x="540" y="1350" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
-const SC=[[6,hook],[6,s2],[5,s3],[6,s4],[5,s5],[5,s6],[8,s7],[5,s8],[6,endc]];
+const SC=[[5,hook],[6,s2],[5,s3w],[5,s3b],[5,s4],[5,s5],[4,s6],[8,s7],[4,s8],[5,endc]];
 let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
 window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
 function paper(){let s=`<rect width="1080" height="1920" fill="${P}"/>`;for(let y=120;y<1920;y+=64)s+=`<line x1="0" x2="1080" y1="${y}" y2="${y}" stroke="#000" stroke-opacity=".035"/>`;return s}
