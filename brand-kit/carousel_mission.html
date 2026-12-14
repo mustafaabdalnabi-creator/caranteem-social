@@ -1,0 +1,49 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1350px;overflow:hidden;font-family:TJ;background:#C8102E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1350" viewBox="0 0 1080 1350"></svg>
+<script>
+// 15 Dec carousel: "مهمة العطلة" game-mission HUD (from the 15 Dec reel idea), red, 4:5, 6 slides. node shot_carousel.js carousel_mission.html 6 out
+const R='#C8102E',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',K2='#1C1C22',G='#8E8E96',PK='#FFD9DE',N=6;
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-opacity=".35"/></filter><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter></defs>`;
+const T=(x,y,s,txt,fill=W,w=900,anchor='middle',dir='rtl')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" direction="${dir}" font-size="${s}" font-weight="${w}" fill="${fill}">${txt}</text>`;
+const img=(h,w,x,y,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#sh)"><image href="${h}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></g>`;
+function bg(c){return `<rect width="1080" height="1350" fill="${c}"/>`}
+function foot(n,light){return `<image href="logo_w.png" x="70" y="1235" width="230" height="47" ${light?'filter="url(#blk)"':'opacity=".9"'}/>`+T(1010,1270,32,`${n}/${N}`,light?G:(n==1||n==5?PK:G),800,'end','ltr')}
+function hud(k,fg,bgc){let s=`<g transform="translate(540 120)"><rect x="-300" y="-46" width="600" height="84" rx="14" fill="${bgc}"/>`+T(268,14,44,'الأهداف',fg,900,'start');
+ for(let i=0;i<4;i++){const on=i<k;const x=-10-i*70;s+=`<rect x="${x-26}" y="-24" width="52" height="40" rx="8" fill="${on?R2:'none'}" stroke="${on?R2:fg}" stroke-width="4"/>`}return s+`</g>`}
+function tick(x,y,col=R2,fg=W,r=56){return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${col}"/><path d="M${-r*.42} ${r*.03} L${-r*.1} ${r*.34} L${r*.46} ${-r*.3}" stroke="${fg}" stroke-width="${r*.24}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+function banner(txt,y,bgc,fg,w=560){return `<g transform="translate(540 ${y})"><rect x="${-w/2}" y="-58" width="${w}" height="104" fill="${bgc}"/><rect x="${w/2-18}" y="-58" width="18" height="104" fill="${fg}"/>`+T(0,16,62,txt,fg)+`</g>`}
+function minimap(cx,cy,r,q){let s=`<g transform="translate(${cx} ${cy})"><circle r="${r}" fill="${K}"/><circle r="${r}" fill="none" stroke="${W}" stroke-width="9"/>`;
+ const P=qq=>[100*Math.sin(qq*Math.PI*2.2),-180+360*qq];let d='',dl='';
+ for(let i=0;i<=60;i++){const [x,y]=P(i/60);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);const [a,b]=P(q*i/60);dl+=(i?'L':'M')+a.toFixed(1)+' '+b.toFixed(1)}
+ s+=`<path d="${d}" stroke="#2A2A30" stroke-width="40" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${W}" stroke-width="6" stroke-dasharray="20 16" fill="none" opacity=".8"/><path d="${dl}" stroke="${R2}" stroke-width="14" fill="none" stroke-linecap="round"/>`;
+ s+=`<circle cx="0" cy="-180" r="18" fill="${W}"/>`+T(36,-166,42,'عمّان',W,900,'end');
+ s+=`<g transform="translate(0 184)"><circle r="22" fill="${R2}"/><path d="M0 -22 L0 -72 L38 -60 L0 -48" fill="${W}" stroke="${W}" stroke-width="4"/></g>`+T(-36,200,42,'العقبة',W,900,'start');
+ const [x,y]=P(q);return s+`<circle cx="${x}" cy="${y}" r="27" fill="${R2}" stroke="${W}" stroke-width="7"/></g>`}
+function obj(n,title,sub,fg,subc){return T(540,270,56,`الهدف ${n}/4`,subc,900)+title.map((l,i)=>T(540,385+i*112,96,l,fg)).join('')+(sub?T(540,385+title.length*112-6,46,sub,subc,800):'')}
+function vin(){let s='';for(let i=0;i<17;i++){const col=i%9,row=Math.floor(i/9);const x=540+(4-col)*84-(row?42:0),y=720+row*112;
+  s+=`<rect x="${x-32}" y="${y-44}" width="64" height="86" rx="12" fill="${W}"/><circle cx="${x}" cy="${y-2}" r="11" fill="${R}"/>`}
+ return s+T(540,970,58,'VIN 17 / 17',W,900,'middle','ltr')}
+function stamp(txt,y,col,bgc){return `<g transform="translate(540 ${y}) rotate(-7)"><rect x="-270" y="-88" width="540" height="150" rx="20" fill="${bgc}" stroke="${col}" stroke-width="14"/>`+T(0,34,96,txt,col)+`</g>`}
+const S={
+1:()=>bg(R)+banner('مهمة جديدة',190,K,W)+T(540,370,104,'مهمة العطلة:')+T(540,500,104,'عمّان ← العقبة')+minimap(540,850,270,.55)+T(540,1185,44,'اسحب ← وخلّص الأهداف قبل ما تطلع',PK,800)+foot(1),
+2:()=>bg(K)+hud(1,W,K2)+obj(1,['زيت + فلاتر جديدة'],'الزيت والفلاتر مع بعض، كل 5 أشهر تقريباً',W,G)
+ +img('o_tot.png',440,540,790)+img('o_ofilt.png',290,250,920,-12)+img('o_afilt.png',290,830,920,12)+tick(540,1110)+foot(2),
+3:()=>bg(W)+hud(2,K,'#EDEDEF')+obj(2,['فحمات بريك سليمة'],'عالنزلات الطويلة… البريك أهم إشي',K,G)
+ +img('c_ak.png',440,330,800,-10)+img('c_textar.png',380,760,810,10)+tick(540,1090)+foot(3,true),
+4:()=>bg(K)+hud(3,W,K2)+obj(3,['بواجي بتشغّل','من أول مرة'],'الصبح بالبرد ❄️',W,G)
+ +img('c_denso2.png',400,330,860,-8)+img('c_mobis.png',400,760,860,8)+tick(540,1120)+foot(4),
+5:()=>bg(R)+hud(4,W,K)+obj(4,['كل قطعة مطابقة','لسيارتك'],'',W,PK)+T(540,600,46,'بنطابقها برقم الشاصي قبل الشحن',PK,800)+vin()+stamp('مطابق ✓',1120,R,W)+foot(5),
+6:()=>bg(K)+`<g transform="translate(540 230)"><rect x="-440" y="-100" width="880" height="176" fill="${R}"/><rect x="-440" y="-100" width="880" height="176" fill="none" stroke="${W}" stroke-width="6"/>`+T(0,30,100,'المهمة نجحت ✓')+`</g>`
+ +['زيت + فلاتر','فحمات البريك','البواجي','مطابقة القطع'].map((t,i)=>{const y=420+i*118;return `<rect x="190" y="${y-50}" width="700" height="96" rx="18" fill="${K2}"/><rect x="796" y="${y-28}" width="56" height="56" rx="12" fill="${R2}"/><path d="M808 ${y} L820 ${y+13} L842 ${y-12}" stroke="${W}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`+T(770,y+18,54,t,W,900,'start')}).join('')
+ +T(540,940,64,'جهّز سيارتك قبل العطلة')+`<rect x="230" y="990" width="620" height="100" rx="50" fill="${R}"/>`+T(540,1058,52,'اطلب من التطبيق')
+ +T(540,1160,38,'مطابق برقم الشاصي · دفع عند الاستلام',G,800)+T(540,1210,38,'توصيل لكل المحافظات',G,800)+foot(6)
+};
+function slide(n){document.getElementById('st').innerHTML=DEF+S[n]()}
+slide(1);
+</script></body></html>
