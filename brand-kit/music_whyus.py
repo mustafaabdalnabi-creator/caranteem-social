@@ -1,10 +1,10 @@
-# 17 Dec "ليش تشتري زيتك من كارانتيم؟" chat reel: bright major pop, Bb major, 110 BPM, seed 1217 (adapted from music_plugs_chat.py)
+# 17 Dec "ليش تشتري زيتك من كارانتيم؟" chat reel: bright major pop, Bb major, 84 BPM (v3 slower), seed 1217 (adapted from music_plugs_chat.py)
 # hits on every cut + soft message "pop" blips when chat bubbles appear
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import lfilter,butter
 rng=np.random.default_rng(1217)
-sr=44100;BPM=110;B=60/BPM;NB=53;T=NB*B+0.6;n=int(sr*T);out=np.zeros((n,2))
+sr=44100;BPM=84;B=60/BPM;NB=53;T=NB*B+0.6;n=int(sr*T);out=np.zeros((n,2))
 def tt(d):return np.arange(int(sr*d))/sr
 def lp(x,fc):b,a=butter(2,fc/(sr/2));return lfilter(b,a,x)
 def hp(x,fc):b,a=butter(2,fc/(sr/2),'high');return lfilter(b,a,x)
@@ -47,7 +47,7 @@ for tc in CUTS[1:]:add(whoosh(),tc-.3,1);add(impact(),tc,.55)
 add(impact(),0.02,.6)
 # chat pops: in each Q/A scene, question at +0.15 s and CarAnteem answer at +1.5 s (match reel_whyus.html)
 for c in CUTS[1:6]:
-    add(blip(660),c+0.15,.5,-.3);add(blip(880),c+1.5,.5,.3)
+    add(blip(660),c+0.2,.5,-.3);add(blip(880),c+1.7,.5,.3)
 add(chord([root*2,root*2*R(4),root*2*R(7),root*4],5*B+.6),48*B,1.3)
 out=out/np.abs(out).max()*.9;fl=int(1.0*sr);out[-fl:]*=np.linspace(1,0,fl)[:,None]
 wavfile.write('music_whyus.wav',sr,(out*32767).astype(np.int16));print('ok',T)
