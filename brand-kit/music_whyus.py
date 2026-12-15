@@ -29,18 +29,18 @@ def impact():t=tt(1.2);return np.sin(2*np.pi*np.cumsum(38+70*np.exp(-t*7))/sr)*n
 R=lambda s:2**(s/12)
 root=116.54 # Bb2
 prog=[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]] # Bb Gm Eb F
-CUTB=[0,5,12,19,26,33,40,47];CUTS=[b*B for b in CUTB]
+CUTB=[0,5,12,19,26,35,42,48];CUTS=[b*B for b in CUTB]
 for b in range(NB):
     t0=b*B;ch=prog[(b//4)%4]
-    end=b>=47
+    end=b>=48
     if b>=1 and not (end and b>=52):add(kick(),t0,.85 if not end else .5)
-    if b%2==1 and b>=5 and b<47:add(clap(),t0,.7)
+    if b%2==1 and b>=5 and b<48:add(clap(),t0,.7)
     for h in range(2):add(hat(h==1),t0+h*B/2,.8,(-.3 if h else .3))
     if b%4==0:add(chord([root*2*R(x) for x in ch],B*3.8),t0,.9)
     if b>=5:
         for h in range(2):add(bass(root*R(ch[0]%12-12 if ch[0]>0 else ch[0]),B/2*.9),t0+h*B/2,.6)
 mel=[7,4,0,4,12,7,5,2]
-for b in range(5,47):
+for b in range(5,48):
     ch=prog[(b//4)%4]
     if b%2==0:add(marimba(root*4*R(ch[0]+mel[b%8]-ch[0])),b*B+B/2,.16,(.35 if b%4 else -.35))
 for tc in CUTS[1:]:add(whoosh(),tc-.3,1);add(impact(),tc,.55)
@@ -48,6 +48,6 @@ add(impact(),0.02,.6)
 # chat pops: in each Q/A scene, question at +0.15 s and CarAnteem answer at +1.5 s (match reel_whyus.html)
 for c in CUTS[1:6]:
     add(blip(660),c+0.15,.5,-.3);add(blip(880),c+1.5,.5,.3)
-add(chord([root*2,root*2*R(4),root*2*R(7),root*4],6*B+.6),47*B,1.3)
+add(chord([root*2,root*2*R(4),root*2*R(7),root*4],5*B+.6),48*B,1.3)
 out=out/np.abs(out).max()*.9;fl=int(1.0*sr);out[-fl:]*=np.linspace(1,0,fl)[:,None]
 wavfile.write('music_whyus.wav',sr,(out*32767).astype(np.int16));print('ok',T)

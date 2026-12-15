@@ -56,9 +56,9 @@ const SC=[[5,P,hook],
  [7,P,qa(1,['شو عيار الزيت المناسب لسيارتي؟'],['بنحدّده حسب توصية','الشركة الصانعة لسيارتك'],v1)],
  [7,P,qa(2,['شو أنواع الزيوت عندكم؟'],['الماركات اللي بتناسب سيارتك','وبنوضّحلك الفرق بينها'],v2)],
  [7,P,qa(3,['طيب والفلاتر؟'],['باكج كامل: زيت','+ فلتر زيت + فلتر هوا'],v3)],
- [7,P,qa(4,['والسعر؟'],['الباكج كامل مع التوصيل','من 24.90 دينار'],v4)],
+ [9,P,qa(4,['والسعر؟'],['الباكج كامل مع التوصيل','يبدأ من 24.90 دينار'],v4)],
  [7,P,qa(5,['نفس الزيت موجود بالسوق!'],['صح… بس بتعرف','من وين جاي؟'],v5)],
- [7,R,sum],[6,P,endc]];
+ [6,R,sum],[5,P,endc]];
 let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
 window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
 function fit(){document.querySelectorAll('.bub').forEach(g=>{const bg=g.querySelector('.bg');let w=0;g.querySelectorAll('.tx').forEach(t=>w=Math.max(w,t.getComputedTextLength()));w+=80;
