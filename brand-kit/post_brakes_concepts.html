@@ -1,0 +1,54 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:700;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1350px;overflow:hidden;font-family:TJ;background:#fff}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1350" viewBox="0 0 1080 1350"></svg>
+<script>
+// Brake sale post concepts (4:5). Prices are placeholders "XX.XX" – Mustafa fills real prices. node shot_carousel.js post_brakes_concepts.html 4 out
+const R='#C8102E',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',K2='#1C1C22',G='#8E8E96',P='#F7F6F3',PK='#FFD9DE';
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="22" stdDeviation="18" flood-opacity=".3"/></filter><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter>
+<radialGradient id="spot" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2a2a31"/><stop offset="1" stop-color="#0B0B0E"/></radialGradient></defs>`;
+const T=(x,y,s,txt,fill=W,w=900,anchor='middle',dir='rtl')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" direction="${dir}" font-size="${s}" font-weight="${w}" fill="${fill}">${txt}</text>`;
+const img=(h,w,x,y,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#sh)"><image href="${h}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></g>`;
+const logo=(x,y,w,dark)=>`<image href="logo_w.png" x="${x}" y="${y}" width="${w}" height="${w*0.2044}" ${dark?'filter="url(#blk)"':''}/>`;
+// price tag: "من XX.XX د.أ"
+function price(x,y,bg=R,fg=W,s=1,pre='من'){return `<g transform="translate(${x} ${y}) scale(${s}) rotate(-4)" filter="url(#sh)"><rect x="-230" y="-95" width="460" height="190" rx="28" fill="${bg}"/>`+T(150,-28,40,pre,fg,800,'middle')+T(-40,52,100,'XX.XX',fg,900,'middle','ltr')+T(180,52,44,'د.أ',fg,900,'middle')+`</g>`}
+function trust(y,fg,bg,items=['قطع أصلية','مطابقة برقم الشاصي','دفع عند الاستلام']){return items.map((t,i)=>{const x=900-i*360+(i?0:0);const cx=[870,540,210][i];
+ return `<rect x="${cx-160}" y="${y-44}" width="320" height="80" rx="40" fill="${bg}"/>`+T(cx,y+10,34,t,fg,900)}).join('')}
+function cta(y,bg,fg,txt='اطلب من التطبيق أو واتساب 0785040907'){return `<rect x="110" y="${y-50}" width="860" height="100" rx="50" fill="${bg}"/>`+T(540,y+14,42,txt,fg,900)}
+const S={
+// A – product hero
+1:()=>`<rect width="1080" height="1350" fill="${P}"/>`+logo(70,70,230,true)+`<rect x="760" y="62" width="250" height="64" rx="32" fill="${R}"/>`+T(885,106,34,'عرض البريكات',W,900)
+ +T(540,250,58,'فحمات بريك أصلية',K,800)+T(540,360,104,'تكستار الألمانية',K,900)
+ +`<ellipse cx="540" cy="900" rx="380" ry="40" fill="#000" opacity=".08"/>`+img('c_textar.png',720,540,700)
+ +price(780,1010,R,W,1)+trust(1150,K,'#E9E7E2')+cta(1265,K,W),
+// B – problem -> solution
+2:()=>`<rect width="1080" height="1350" fill="${K}"/>`+`<rect y="640" width="1080" height="710" fill="${R}"/>`
+ +T(540,220,64,'بتدعس بريك…',G,800)+T(540,350,120,'وبتصفّر؟ 🔊')
+ +[0,1,2].map(i=>`<path d="M${130-i*40} ${270-i*30} Q${100-i*50} 320 ${130-i*40} ${370+i*30}" stroke="${R2}" stroke-width="12" fill="none" stroke-linecap="round" opacity="${1-i*.25}"/><path d="M${950+i*40} ${270-i*30} Q${980+i*50} 320 ${950+i*40} ${370+i*30}" stroke="${R2}" stroke-width="12" fill="none" stroke-linecap="round" opacity="${1-i*.25}"/>`).join('')
+ +T(540,545,52,'غالباً الفحمات خلصت',W,800)
+ +img('c_ak.png',520,330,870,-6)+`<g transform="translate(830 800)">`+T(0,0,56,'الحل:',PK,900)+T(0,75,64,'فحمات',W,900)+T(0,150,64,'أكيبونو',W,900)+T(0,215,40,'اليابانية الأصلية',PK,800)+`</g>`
+ +price(540,1120,W,R,0.9)+logo(70,1255,200)+T(1010,1290,34,'مطابقة برقم الشاصي',W,900,'start'),
+// C – fitted to your car
+3:()=>`<rect width="1080" height="1350" fill="${R}"/>`+logo(70,70,230)+T(1010,110,40,'عرض البريكات',PK,900,'start')
+ +T(540,250,64,'سيارتك',W,800)+T(540,370,120,'أفانتي MD؟')+`<rect x="290" y="410" width="500" height="70" rx="35" fill="${K}"/>`+T(540,458,38,'فحمات أمامية · أصلية',W,800)
+ +`<g filter="url(#sh)"><image href="kit_car_md.png" x="60" y="560" width="560" height="345" preserveAspectRatio="xMidYMid meet"/></g>`+img('c_ate.png',430,790,730,6)
+ +`<rect x="110" y="950" width="860" height="200" rx="34" fill="${W}"/>`+T(910,1030,42,'فحمات ATE الألمانية',K,900,'start')+T(910,1090,32,'مطابقة لسيارتك قبل الشحن',G,800,'start')
+ +`<g transform="translate(245 1050)">`+T(30,45,84,'XX.XX',R,900,'middle','ltr')+T(30,-42,34,'د.أ',G,900)+`</g>`
+ +T(540,1240,40,'سيارتك غير؟ ابعتلنا رقم الشاصي ومنعطيك سعرها',W,900),
+// D – 3 brands, choose
+4:()=>`<rect width="1080" height="1350" fill="${K}"/>`+logo(70,70,230)+`<rect x="760" y="62" width="250" height="64" rx="32" fill="${R}"/>`+T(885,106,34,'عرض البريكات',W,900)
+ +T(540,240,92,'اختار فحماتك')+T(540,320,46,'3 ماركات أصلية · كلها مطابقة برقم الشاصي',G,800)
+ +[['c_ak.png','أكيبونو','ياباني'],['c_ate.png','ATE','ألماني'],['c_textar.png','تكستار','ألماني']].map((b,i)=>{const cx=[870,540,210][i];const hi=i==1;
+  return `<rect x="${cx-150}" y="${hi?400:430}" width="300" height="${hi?690:640}" rx="30" fill="${hi?R:K2}" ${hi?'':'stroke="#2C2C34" stroke-width="3"'}/>`+img(b[0],260,cx,hi?600:630)
+  +T(cx,hi?820:840,54,b[1],W,900)+`<rect x="${cx-70}" y="${hi?850:868}" width="140" height="50" rx="25" fill="${hi?W:'#2C2C34'}"/>`+T(cx,hi?886:904,30,b[2],hi?R:W,900)
+  +T(cx,1000,64,'XX.XX',W,900,'middle','ltr')+T(cx,1042,30,'د.أ',hi?PK:G,800)}).join('')
+ +cta(1160,W,R)+T(540,1270,34,'توصيل لكل المحافظات · دفع عند الاستلام',G,800)
+};
+function slide(n){document.getElementById('st').innerHTML=DEF+S[n]()}
+slide(1);
+</script></body></html>
