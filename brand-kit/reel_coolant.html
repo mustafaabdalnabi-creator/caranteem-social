@@ -1,0 +1,77 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#C8102E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// 20 Dec reel RED: «لون الأنتي فريز حسب السيارة… وليش مهم» general info, 112 BPM
+const R='#C8102E',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',K2='#111114',G='#8E8E96',P='#F7F6F3',BPM=112,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-opacity=".28"/></filter>
+<radialGradient id="rs" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#E0153A"/><stop offset="1" stop-color="#A80C25"/></radialGradient></defs>`;
+// coolant colours (illustrative dye colours)
+const C={pink:'#FF6FA8',green:'#3CCB5A',blue:'#2F8CFF',purple:'#9B5CFF',orange:'#FF8A1E',yellow:'#FFD21E'};
+function lines(arr,fg,y0,size,lt,gap,w=900){let s='';arr.forEach((l,i)=>{const t0=i*0.16;const p=back((lt-t0)/0.28);if(lt<t0)return;const y=y0+i*gap;
+  s+=`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function pill(txt,bg,fg,y,w,lt,size=64){if(lt<0)return '';const o=ease(lt/0.25);return `<g opacity="${o}" transform="translate(540 ${y}) scale(${0.8+0.2*back(lt/0.3)})"><rect x="${-w/2}" y="-60" width="${w}" height="120" rx="60" fill="${bg}"/><text y="${size*0.36}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text></g>`}
+// generic jug (no brand), liquid level 0..1
+function jug(x,y,s,col,lvl,lt){if(lt<0)return '';const p=back(lt/0.35);const L=lvl*ease(lt/0.6);const top=-150+300*(1-L);
+ return `<g transform="translate(${x} ${y}) scale(${s*p})" filter="url(#sh)"><clipPath id="jc${x}${y}"><path d="M-90 -150 h120 v-30 h40 v30 h20 a20 20 0 0 1 20 20 v260 a20 20 0 0 1 -20 20 h-180 a20 20 0 0 1 -20 -20 v-260 a20 20 0 0 1 20 -20z"/></clipPath>
+ <path d="M-90 -150 h120 v-30 h40 v30 h20 a20 20 0 0 1 20 20 v260 a20 20 0 0 1 -20 20 h-180 a20 20 0 0 1 -20 -20 v-260 a20 20 0 0 1 20 -20z" fill="rgba(255,255,255,.92)"/>
+ <g clip-path="url(#jc${x}${y})"><rect x="-120" y="${top+Math.sin(lt*6)*4}" width="240" height="400" fill="${col}"/></g>
+ <path d="M-90 -150 h120 v-30 h40 v30 h20 a20 20 0 0 1 20 20 v260 a20 20 0 0 1 -20 20 h-180 a20 20 0 0 1 -20 -20 v-260 a20 20 0 0 1 20 -20z" fill="none" stroke="#fff" stroke-width="8"/>
+ <rect x="30" y="-196" width="40" height="22" rx="6" fill="${K}"/></g>`}
+function hook(lt){const cols=[C.pink,C.green,C.blue,C.purple,C.orange];
+ return lines(['شو لون'],W,560,120,lt,0)+lines(['الأنتي فريز'],W,720,150,lt-0.2,0)+lines(['بسيارتك؟ 🎨'],W,880,120,lt-0.4,0)
+ +cols.map((c,i)=>jug(540+(2-i)*185,1300+Math.abs(2-i)*14,0.62,c,0.8,lt-0.7-i*0.09)).join('')}
+function row(y,ic,t1,t2,lt,bg=W,fg=K){if(lt<0)return '';const e=back(lt/0.3);return `<g transform="translate(540 ${y}) scale(${0.7+0.3*e})" opacity="${cl(e*1.4)}"><rect x="-460" y="-95" width="920" height="190" rx="44" fill="${bg}"/>
+ <text x="370" y="30" text-anchor="middle" font-size="84">${ic}</text><text x="270" y="-6" text-anchor="start" font-size="56" font-weight="900" fill="${fg}">${t1}</text><text x="270" y="58" text-anchor="start" font-size="42" font-weight="800" fill="${G}">${t2}</text></g>`}
+function what(lt){return lines(['شو بيعمل الأنتي فريز؟'],W,470,82,lt,0)
+ +row(760,'❄️','ما بيخلّي المي تجمد','بالشتا والبرد',lt-0.5)+row(1010,'🔥','بيرفع درجة الغليان','وبيحمي من التسخين بالصيف',lt-1.3)+row(1260,'🛡️','بيحمي من الصدأ','الراديتر والماتور من جوّا',lt-2.1)
+ +pill('مش مجرد مي ملوّنة 💧',K,W,1500,700,lt-3.0,56)}
+function swatch(y,col,name,cname,lt){if(lt<0)return '';const e=back(lt/0.3);return `<g transform="translate(540 ${y}) scale(${0.7+0.3*e})" opacity="${cl(e*1.4)}"><rect x="-460" y="-74" width="920" height="148" rx="40" fill="${K2}"/>
+ <circle cx="370" cy="0" r="50" fill="${col}"/><circle cx="352" cy="-18" r="14" fill="#fff" opacity=".45"/>
+ <text x="290" y="20" text-anchor="start" font-size="56" font-weight="900" fill="${W}">${name}</text><text x="-420" y="20" text-anchor="end" font-size="50" font-weight="900" fill="${col}">${cname}</text></g>`}
+function colors(lt){return lines(['اللون حسب السيارة'],W,420,84,lt,0)+lines(['(غالباً)'],'#FFD0D7',505,50,lt-0.2,0,800)
+ +swatch(660,C.pink,'تويوتا','زهري / أحمر',lt-0.6)+swatch(840,C.green,'هيونداي وكيا','أخضر أو أزرق',lt-1.2)
+ +swatch(1020,C.purple,'فولكس وأودي','بنفسجي',lt-1.8)+swatch(1200,C.orange,'شيفروليه (GM)','برتقالي',lt-2.4)+swatch(1380,C.yellow,'فورد','أصفر',lt-3.0)
+ +`<text x="540" y="1560" text-anchor="middle" font-size="40" font-weight="800" fill="#FFD0D7" opacity="${ease((lt-3.6)/0.3)}">الألوان بتختلف حسب الموديل والسنة</text>`}
+function stamp(txt,y,lt,col=W){if(lt<0)return '';const p=back(lt/0.3);return `<g transform="translate(540 ${y}) rotate(-5) scale(${1.6-0.6*p})" opacity="${cl(p*1.4)}"><rect x="-440" y="-110" width="880" height="200" rx="26" fill="none" stroke="${col}" stroke-width="12"/><text y="34" text-anchor="middle" font-size="68" font-weight="900" fill="${col}">${txt}</text></g>`}
+function twist(lt){return lines(['بس استنى…'],G,470,70,lt,0,800)+lines(['اللون مش هو المعيار!'],W,620,96,lt-0.3,0)
+ +jug(330,1000,0.7,C.green,0.75,lt-0.8)+jug(750,1000,0.7,C.green,0.75,lt-0.9)
+ +`<g opacity="${ease((lt-1.3)/0.3)}"><text x="540" y="1015" text-anchor="middle" font-size="110" font-weight="900" fill="${R2}">≠</text>
+ <text x="540" y="1250" text-anchor="middle" font-size="54" font-weight="900" fill="${W}">نفس اللون… ممكن تركيبة غير</text></g>`
+ +stamp('شوف كتالوج سيارتك 📖',1460,lt-2.2,R2)}
+function mistakes(lt){return lines(['3 غلطات لا تعملها ❌'],W,460,84,lt,0)
+ +row(720,'🧪','لا تخلط نوعين','ممكن يعملوا جل ويسدّوا الراديتر',lt-0.5)+row(970,'🔥','لا تفتح الغطا والماتور سخن','استنى ليبرد، الضغط بيطلع مي حامية',lt-1.4)+row(1220,'🚰','لا تعبّي مي لحالها','بتضيع الحماية من الجمد والصدأ',lt-2.3)
+ +`<text x="540" y="1460" text-anchor="middle" font-size="46" font-weight="800" fill="#FFD0D7" opacity="${ease((lt-3.1)/0.3)}">والنسبة حسب تعليمات العبوة والشركة الصانعة</text>`}
+function tank(lt){const lv=0.55+0.05*Math.sin(lt*3);const top=1340-360*lv*ease((lt-0.4)/0.8);
+ return lines(['افحصه والماتور بارد'],W,460,88,lt,0)
+ +`<g opacity="${ease(lt/0.3)}" filter="url(#sh)"><rect x="370" y="900" width="340" height="460" rx="40" fill="rgba(255,255,255,.95)"/>
+ <clipPath id="tk"><rect x="370" y="900" width="340" height="460" rx="40"/></clipPath><g clip-path="url(#tk)"><rect x="370" y="${top}" width="340" height="500" fill="${C.green}"/></g>
+ <rect x="370" y="900" width="340" height="460" rx="40" fill="none" stroke="#fff" stroke-width="8"/>
+ <line x1="330" y1="1020" x2="750" y2="1020" stroke="${K}" stroke-width="6"/><line x1="330" y1="1250" x2="750" y2="1250" stroke="${K}" stroke-width="6"/>
+ <text x="770" y="1036" text-anchor="start" direction="ltr" font-size="46" font-weight="900" fill="${W}">MAX</text><text x="770" y="1266" text-anchor="start" direction="ltr" font-size="46" font-weight="900" fill="${W}">MIN</text></g>`
+ +lines(['لازم يكون بين MIN و MAX'],W,640,64,lt-0.6,0)
+ +pill('نقص بسرعة؟ افحص السيارة عند فني 🔧',K,W,1520,900,lt-1.8,50)}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 470) scale(${p})"><image href="logo_w.png" x="-380" y="-78" width="760" height="155"/></g>`
+ +lines(['احفظ الفيديو 🔖','وابعته لصاحبك 🚗'],W,740,66,t-0.3,100,900)
+ +lines(['مش متأكد شو سيارتك بدها؟'],W,1060,62,t-0.8,0)
+ +pill('اسألنا واتساب 0785040907',W,R,1210,820,t-1.1,60)
+ +`<g opacity="${ease((t-1.5)/0.4)}"><text x="540" y="1400" text-anchor="middle" font-size="40" font-weight="800" fill="#FFD0D7">قطع أصلية مطابقة برقم الشاصي · دفع عند الاستلام</text></g>`}
+const SC=[[5,R,hook],[9,K,what],[11,R,colors],[7,K,twist],[9,R,mistakes],[6,K,tank],[6,R,endc]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
+function bg(c){return c===R?'url(#rs)':c}
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ const prev=SC[Math.max(0,i-1)][1];const wp=ease(lt/0.14);
+ let s=DEF+`<rect width="1080" height="1920" fill="${bg(i?prev:sc[1])}"/><rect y="${(1-wp)*1920}" width="1080" height="1920" fill="${bg(sc[1])}"/>`;
+ s+=`<g opacity="${cl(lt/0.06)}">${sc[2](lt)}</g>`;
+ if(i>0&&lt<0.08)s+=`<rect width="1080" height="1920" fill="#fff" opacity="${0.4*(1-lt/0.08)}"/>`;
+ document.getElementById('st').innerHTML=s;}
+frame(0);
+</script></body></html>
