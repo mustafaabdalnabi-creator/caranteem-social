@@ -1,0 +1,70 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#C8102E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// 23 Dec reel RED: «هدية راس السنة لصاحبك اللي سيارته روحه 🎁» (holiday gift-guide format), 112 BPM
+const R='#C8102E',R2='#E0153A',RD='#9E0C24',W='#FFFFFF',K='#0B0B0E',G='#8E8E96',P='#F7F6F3',BPM=112,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter><filter id="sh"><feDropShadow dx="0" dy="22" stdDeviation="16" flood-opacity=".25"/></filter>
+<radialGradient id="rs" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#E0153A"/><stop offset=".65" stop-color="#C8102E"/><stop offset="1" stop-color="#9E0C24"/></radialGradient></defs>`;
+function lines(arr,fg,y0,size,lt,gap,w=900){let s='';arr.forEach((l,i)=>{const t0=i*0.15;const p=back((lt-t0)/0.28);if(lt<t0)return;const y=y0+i*gap;
+  s+=`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,h,x0,y0,x1,y1,lt,dur=0.45,rot=-18){if(lt<0)return '';const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3+x)*6;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function pill(txt,bg,fg,y,w,lt,size=60){if(lt<0)return '';const o=ease(lt/0.25);return `<g opacity="${o}" transform="translate(540 ${y}) scale(${0.8+0.2*back(lt/0.3)})"><rect x="${-w/2}" y="-58" width="${w}" height="116" rx="58" fill="${bg}"/><text y="${size*0.36}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text></g>`}
+function head(k){let d='';for(let j=0;j<4;j++){d+=`<rect x="${540+(1.5-j)*70-26}" y="404" width="52" height="10" rx="5" fill="${j<k?W:'rgba(255,255,255,.3)'}"/>`}
+ return `<g><rect x="60" y="292" width="960" height="1" fill="rgba(255,255,255,.35)"/><image href="logo_w.png" x="390" y="318" width="300" height="61"/>${d}</g>`}
+// gift box: white box with red ribbon, lid pops open
+function box(cx,cy,s,lt,open){const o=ease(open);const sh=Math.sin(lt*22)*(open<=0?4*cl(lt):0);
+ return `<g transform="translate(${cx+sh} ${cy}) scale(${s})"><rect x="-150" y="-60" width="300" height="230" rx="18" fill="${W}"/><rect x="-26" y="-60" width="52" height="230" fill="${R2}"/>
+ <g transform="translate(0 ${-70-o*160}) rotate(${-o*24})"><rect x="-170" y="-30" width="340" height="70" rx="16" fill="${W}"/><rect x="-26" y="-30" width="52" height="70" fill="${R2}"/>
+ <ellipse cx="-48" cy="-52" rx="52" ry="26" fill="none" stroke="${R2}" stroke-width="22" transform="rotate(-20 -48 -52)"/><ellipse cx="48" cy="-52" rx="52" ry="26" fill="none" stroke="${R2}" stroke-width="22" transform="rotate(20 48 -52)"/></g></g>`}
+function confetti(lt){if(lt<0||lt>1.6)return '';let s='';for(let i=0;i<26;i++){const a=i*2.4,v=380+(i*53)%300;const x=540+Math.cos(a)*v*lt,y=1120-Math.sin(a)*v*lt*1.1+500*lt*lt;
+ s+=`<rect x="${x}" y="${y}" width="22" height="12" rx="3" fill="${i%3?W:K}" opacity="${1-lt/1.6}" transform="rotate(${i*37+lt*300} ${x} ${y})"/>`}return s}
+function hook(lt){return head(0)+lines(['🎁 هدية راس السنة'],W,620,98,lt,0)
+ +lines(['لصاحبك اللي','سيارته روحه'],W,800,92,lt-0.45,115)
+ +box(540,1300,1,lt,0)}
+function nope(lt){return head(0)+lines(['ميدالية مفاتيح؟ 🔑','معطّر؟ 🌲'],W,640,92,lt,150)
+ +(lt>1.1?`<g opacity="${ease((lt-1.1)/0.15)}"><line x1="210" y1="610" x2="${210+660*ease((lt-1.1)/0.2)}" y2="610" stroke="${K}" stroke-width="16" stroke-linecap="round"/><line x1="300" y1="760" x2="${300+480*ease((lt-1.2)/0.2)}" y2="760" stroke="${K}" stroke-width="16" stroke-linecap="round"/></g>`:'')
+ +lines(['لأ… هدية','بيستعملها كل يوم 👇'],W,1080,96,lt-1.6,125)
+ +box(540,1460,0.7,lt,(lt-1.9)/0.35)+confetti(lt-2.0)}
+// gift card: number badge, title, products, sub-line
+function gift(k,title,sub,prods){return lt=>{const e=ease(lt/0.3),p=back(lt/0.35);
+ return head(k)+`<g opacity="${cl(e*1.4)}" transform="translate(540 ${500+(1-e)*90}) scale(${0.86+0.14*p})" filter="url(#sh)">
+ <rect x="-470" y="0" width="940" height="1060" rx="56" fill="${W}"/>
+ <g transform="translate(0 0)"><circle r="78" fill="${K}"/><text y="30" text-anchor="middle" font-size="84" font-weight="900" fill="${W}">${k}</text></g>
+ ${title.map((l,i)=>`<text y="${170+i*92}" text-anchor="middle" font-size="78" font-weight="900" fill="${K}">${l}</text>`).join('')}
+ <rect x="-60" y="${title.length*92+118}" width="120" height="10" rx="5" fill="${R2}"/></g>`
+ +prods.map((q,i)=>fly(q[0],q[1],q[2],q[3],2300,q[3],q[4],lt-0.35-i*0.09,0.45,(i-1)*12)).join('')
+ +`<g opacity="${ease((lt-1.0)/0.3)}">${sub.map((l,i)=>`<text x="540" y="${1440+i*76}" text-anchor="middle" font-size="58" font-weight="800" fill="${R}">${l}</text>`).join('')}</g>`}}
+const G1=gift(1,['باكج الزيت كامل'],['زيت + فلتر زيت + فلتر هوا','كل 5 أشهر تقريباً'],[['o_ofilt.png',250,189,310,1150],['o_tot.png',230,329,540,1090],['o_afilt.png',250,185,770,1155]]);
+const G2=gift(2,['فحمات بريك','أصلية'],['عشان يوقف بثقة بالشتوة 🌧️'],[['c_ate.png',300,301,370,1170],['c_textar.png',290,221,720,1190]]);
+const G3=gift(3,['بواجي أصلية'],['لصباحات البرد ❄️'],[['c_denso2.png',300,257,370,1110],['c_mobis.png',290,275,720,1110]]);
+const G4=gift(4,['منظّف بخاخات','سنفينيكو الألماني'],['من قسم العناية بالتطبيق'],[['c_inj.png',170,376,540,1190]]);
+function cond(lt){return head(4)+lines(['بس في شرط واحد ☝️'],W,560,90,lt,0)
+ +`<g opacity="${ease((lt-0.5)/0.3)}" transform="translate(540 ${880+(1-ease((lt-0.5)/0.3))*60})" filter="url(#sh)"><rect x="-450" y="-170" width="900" height="340" rx="48" fill="${W}"/>
+ <text y="-50" text-anchor="middle" font-size="72" font-weight="900" fill="${K}">لازم تكون مطابقة</text><text y="50" text-anchor="middle" font-size="72" font-weight="900" fill="${K}">لسيارته بالزبط</text>
+ <text y="125" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">مش «بتركب إن شاء الله» 😅</text></g>`
+ +lines(['ابعتلنا رقم شاصي سيارته','ومنطابقلك قبل الشحن'],W,1260,64,lt-1.3,90,800)
+ +pill('مطابق برقم الشاصي ✓',K,W,1500,720,lt-2.0,54)}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 500) scale(${p})"><image href="logo_w.png" x="-380" y="-78" width="760" height="155"/></g>`
+ +lines(['منشن صاحبك اللي','لازمه هاي الهدية 🎁👇'],W,780,80,t-0.3,110,900)
+ +pill('اطلب من التطبيق',W,R,1110,680,t-0.8,58)
+ +`<g opacity="${ease((t-1.1)/0.4)}"><text x="540" y="1290" text-anchor="middle" font-size="62" font-weight="900" fill="${W}">أو واتساب 0785040907</text><text x="540" y="1390" text-anchor="middle" font-size="44" font-weight="800" fill="${W}" opacity=".85">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[[7,hook],[6,nope],[7,G1],[7,G2],[6,G3],[7,G4],[8,cond],[6,endc]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ let s=DEF+`<rect width="1080" height="1920" fill="url(#rs)"/>`;
+ if(i>0&&lt<0.16){const wp=ease(lt/0.16);s+=`<rect x="${(1-wp)*1080}" width="1080" height="1920" fill="${RD}" opacity="${0.5*(1-wp)}"/>`}
+ s+=`<g opacity="${cl(lt/0.06)}">${sc[1](lt)}</g>`;
+ if(i>0&&lt<0.08)s+=`<rect width="1080" height="1920" fill="#fff" opacity="${0.45*(1-lt/0.08)}"/>`;
+ document.getElementById('st').innerHTML=s;}
+frame(0);
+</script></body></html>
