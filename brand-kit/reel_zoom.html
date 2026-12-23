@@ -1,0 +1,79 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#0B0B0E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// Reel BLACK 24/12: «زووم إن 🔍 شو هاي القطعة؟» zoomed-in guess quiz: 4 real parts (oil filter, spark plug, air filter, brake pads), 3-2-1 then zoom-out reveal. 108 BPM
+const R='#C8102E',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',G='#8E8E96',BPM=108,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="22" stdDeviation="16" flood-opacity=".5"/></filter>
+<radialGradient id="spot" cx="50%" cy="46%" r="60%"><stop offset="0" stop-color="#1E1E24"/><stop offset="1" stop-color="#0B0B0E"/></radialGradient>
+<clipPath id="win"><rect x="130" y="560" width="820" height="760" rx="56"/></clipPath>
+<filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="blv" stdDeviation="0"/></filter></defs>`;
+function txt(l,x,y,size,fg,lt,w=900){if(lt<0)return '';const p=back(lt/0.28);
+ return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" transform="translate(${x} ${y-size/3}) scale(${0.6+0.4*p}) translate(${-x} ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`}
+function lines(arr,fg,y0,size,lt,gap,w=900){return arr.map((l,i)=>txt(l,540,y0+i*gap,size,fg,lt-i*0.18,w)).join('')}
+function pill(t,bg,fg,y,w,lt,size=60,h=110){if(lt<0)return '';const o=ease(lt/0.25);return `<g opacity="${o}" transform="translate(540 ${y}) scale(${0.8+0.2*back(lt/0.3)})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${bg}"/><text y="${size*0.36}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${t}</text></g>`}
+// parts: image, natural size, focus point (0..1), max zoom, fit size inside the window
+const P={
+ of:{src:'ofilt_one.png',w:291,h:318,fx:.60,fy:.52,z:4.2,fit:640},
+ pl:{src:'c_denso2.png',w:900,h:772,fx:.62,fy:.30,z:5.0,fit:760},
+ af:{src:'o_afilt.png',w:482,h:357,fx:.48,fy:.42,z:4.6,fit:760},
+ bp:{src:'c_ak.png',w:751,h:514,fx:.22,fy:.66,z:4.6,fit:760}};
+// timing inside a round (seconds): drift 0..REV, reveal zoom-out REV..REV+0.7
+const REV=B*5.2;window.REV=REV;
+function zoomWin(k,lt,blurOverride){const p=P[k];const base=p.fit/Math.max(p.w,p.h);
+ let z,blur,fx=p.fx,fy=p.fy;
+ if(lt<REV){const u=lt/REV;z=p.z*(1.12-0.12*u);blur=blurOverride!=null?blurOverride:7-4*u}
+ else{const u=eio((lt-REV)/0.7);z=p.z+(1-p.z)*u;blur=0;fx=p.fx+(0.5-p.fx)*u;fy=p.fy+(0.5-p.fy)*u}
+ const s=base*z,cx=540,cy=940;
+ return {svg:`<rect x="130" y="560" width="820" height="760" rx="56" fill="#F2F1EE"/>
+  <g clip-path="url(#win)"><g filter="${blur>0.2?'url(#bl)':''}"><image href="${p.src}" x="${cx-fx*p.w*s}" y="${cy-fy*p.h*s}" width="${p.w*s}" height="${p.h*s}"/></g></g>
+  <rect x="130" y="560" width="820" height="760" rx="56" fill="none" stroke="${lt>=REV?R2:'#2E2E34'}" stroke-width="8"/>`,blur}}
+function head(k){let d='';for(let j=0;j<4;j++)d+=`<rect x="${540+(1.5-j)*80-30}" y="410" width="60" height="10" rx="5" fill="${j<k?R2:'#2E2E34'}"/>`;
+ return `<image href="logo_w.png" x="410" y="315" width="260" height="53" opacity=".9"/>`+d}
+let BLUR=0;
+function count(lt){if(lt>=REV)return '';const n=3-Math.floor(cl((lt-B*2)/(B*1.1),0,2.99));if(lt<B*2)return txt('🔍 ركّز…',540,1450,60,G,lt-0.3,800);
+ const u=((lt-B*2)%(B*1.1))/(B*1.1);return `<g transform="translate(540 1440) scale(${1.25-0.25*ease(u/0.3)})"><circle r="78" fill="${R}"/><text y="34" text-anchor="middle" font-size="96" font-weight="900" fill="${W}">${n}</text></g>`}
+function quiz(k,key,part,tip){return lt=>{const z=zoomWin(key,lt);BLUR=z.blur;let s=`<rect width="1080" height="1920" fill="url(#spot)"/>`+head(k)
+ +txt('شو هاي القطعة؟',540,505,84,W,lt)+z.svg+count(lt);
+ if(lt>=REV+0.35){const r=lt-REV-0.35,p=back(r/0.32);
+  s+=`<g transform="translate(540 1470) scale(${0.6+0.4*p})" opacity="${cl(p*1.5)}"><rect x="-450" y="-140" width="900" height="280" rx="44" fill="${R}"/>
+   <text x="0" y="-8" text-anchor="middle" font-size="90" font-weight="900" fill="${W}">${part}</text>
+   <text x="0" y="82" text-anchor="middle" font-size="46" font-weight="800" fill="#FFD5DB">${tip}</text></g>`}
+ return s}}
+function hook(lt){const z=zoomWin('pl',0.3,5);BLUR=5;return `<rect width="1080" height="1920" fill="url(#spot)"/>`
+ +z.svg+txt('زووم إن 🔍',540,470,130,W,lt)
+ +txt('شو هاي القطعة؟',540,1450,104,R2,lt-0.25)
+ +txt('4 قطع بسيارتك… كم وحدة بتعرف؟',540,1565,52,W,lt-0.7,800)}
+function pack(lt){const items=[['o_ofilt.png',571,432],['c_denso2.png',900,772],['o_afilt.png',482,357],['c_ak.png',751,514]];let s=`<rect width="1080" height="1920" fill="url(#spot)"/>`
+ +lines(['الأربعة أصليين','وموجودين بكارانتيم'],W,520,90,lt,115);
+ items.forEach((it,i)=>{const p=back((lt-0.5-i*0.16)/0.35);if(lt<0.5+i*0.16)return;const cx=i%2?770:310,cy=i<2?880:1170,sc=340/Math.max(it[1],it[2]);
+  s+=`<g transform="translate(${cx} ${cy}) scale(${p})" filter="url(#sh)"><rect x="-200" y="-130" width="400" height="260" rx="34" fill="#F2F1EE"/><image href="${it[0]}" x="${-it[1]*sc/2}" y="${-it[2]*sc/2*0.95}" width="${it[1]*sc}" height="${it[2]*sc*0.95}" preserveAspectRatio="xMidYMid meet"/></g>`});
+ return s+pill('✅ مطابقة لسيارتك برقم الشاصي',R,W,1440,900,lt-1.3,54)
+ +`<g opacity="${ease((lt-1.6)/0.4)}"><text x="540" y="1560" text-anchor="middle" font-size="46" font-weight="800" fill="#C9C9CF">قبل ما نشحنها لعندك</text></g>`}
+function endc(lt){const p=back(lt/0.45);return `<rect width="1080" height="1920" fill="${K}"/><g transform="translate(540 450) scale(${p})"><image href="logo_w.png" x="-340" y="-70" width="680" height="139"/></g>`
+ +lines(['جبت كم من 4؟','اكتبها بالتعليقات 👇'],W,700,90,lt-0.3,120)
+ +lines(['وابعت الفيديو لصاحبك','اللي بيقول «بعرف كل قطعة» 😏'],'#C9C9CF',1000,54,lt-0.9,76,800)
+ +pill('📲 اطلب من تطبيق كارانتيم',R,W,1270,820,lt-1.4,56)
+ +`<g opacity="${ease((lt-1.7)/0.4)}"><text x="540" y="1420" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">توصيل لكل المحافظات · دفع عند الاستلام</text>
+  <text x="540" y="1495" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">واتساب 0785040907</text></g>`}
+const SC=[[4,hook],
+ [9,quiz(1,'of','فلتر الزيت','بيتغيّر مع كل تغيير زيت')],
+ [9,quiz(2,'pl','البواجي','تشغيل صعب بالبرد؟ افحصها')],
+ [9,quiz(3,'af','فلتر الهوا','بيتغيّر مع الزيت والفلتر')],
+ [9,quiz(4,'bp','فحمات البريك','بتصفّر لما تدعس؟ افحصها')],
+ [5,pack],[6,endc]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;window.BEATS=ST;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;BLUR=0;
+ let s=DEF+`<g opacity="${cl(lt/0.06)}">${SC[i][1](lt,t)}</g>`;
+ if(i>0&&lt<0.08)s+=`<rect width="1080" height="1920" fill="#fff" opacity="${0.35*(1-lt/0.08)}"/>`;
+ document.getElementById('st').innerHTML=s;const f=document.getElementById('blv');if(f)f.setAttribute('stdDeviation',BLUR);}
+frame(0);
+</script></body></html>
