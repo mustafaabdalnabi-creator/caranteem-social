@@ -1,0 +1,89 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#F7F6F3}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// 25 Dec reel WHITE: «تير ليست: رتّبنا عادات الصيانة من تمام لكارثة» (tier-list ranking format), 100 BPM
+const R='#D0102C',R2='#E0153A',W='#FFFFFF',K='#0B0B0E',G='#8E8E96',P='#F7F6F3',T='#0B0B0E',GR='#1B9E4B',BPM=100,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter><filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-opacity=".16"/></filter>
+<radialGradient id="spot" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F7F6F3"/><stop offset="1" stop-color="#ECEBE7"/></radialGradient></defs>`;
+function lines(arr,fg,y0,size,lt,gap,w=900){let s='';arr.forEach((l,i)=>{const t0=i*0.15;const p=back((lt-t0)/0.28);if(lt<t0)return;const y=y0+i*gap;
+  s+=`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,h,x0,y0,x1,y1,lt,dur=0.45,rot=-18){if(lt<0)return '';const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3+x)*6;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function pill(txt,bg,fg,y,w,lt,size=60){if(lt<0)return '';const o=ease(lt/0.25);return `<g opacity="${o}" transform="translate(540 ${y}) scale(${0.8+0.2*back(lt/0.3)})"><rect x="${-w/2}" y="-58" width="${w}" height="116" rx="58" fill="${bg}"/><text y="${size*0.36}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text></g>`}
+function head(k){let d='';for(let j=0;j<4;j++){d+=`<rect x="${540+(1.5-j)*66-24}" y="404" width="48" height="10" rx="5" fill="${j<k?R2:'#D9D8D4'}"/>`}
+ return `<g><rect x="60" y="292" width="960" height="1" fill="#D9D8D4"/><image href="logo_w.png" x="390" y="318" width="300" height="61" filter="url(#blk)"/>${d}</g>`}
+
+// ---- tier board (3 rows) ----
+const ROWS=[{lab:'تمام 👌',col:GR},{lab:'خطير ⚠️',col:'#E0A100'},{lab:'كارثة 💀',col:K}];
+const RY=[1130,1290,1450],RH=140; // row tops, inside safe area (ends 1590)
+// chips: item -> row, x centre, width
+const CH=[{row:1,x:410,w:680,txt:'فحمات لحد ما تصفّر'},{row:2,x:585,w:330,txt:'قطعة بالتحزير'},{row:2,x:235,w:330,txt:'زيت بفلتر قديم'},{row:0,x:410,w:680,txt:'زيت + فلاتر كل 5 أشهر'}];
+function board(lt,n,flash=-1,fl=0){let s='';const o=ease(lt/0.35);
+ ROWS.forEach((r,i)=>{const y=RY[i]+(1-o)*60;const hl=(i===flash&&fl>=0)?Math.max(0,1-fl/0.5):0;
+  s+=`<g opacity="${o}"><rect x="60" y="${y}" width="960" height="${RH}" rx="26" fill="${W}" filter="url(#sh)"/>
+  <rect x="60" y="${y}" width="960" height="${RH}" rx="26" fill="${r.col}" opacity="${0.25*hl}"/>
+  <rect x="790" y="${y}" width="230" height="${RH}" rx="26" fill="${r.col}"/><rect x="790" y="${y}" width="40" height="${RH}" fill="${r.col}"/>
+  <text x="905" y="${y+RH/2+18}" text-anchor="middle" font-size="50" font-weight="900" fill="${W}">${r.lab}</text></g>`});
+ for(let k=0;k<n;k++)s+=chip(k,99);return s}
+function chip(k,lt){if(lt<0)return '';const c=CH[k],r=ROWS[c.row];const p=back(lt/0.3);const y=RY[c.row]+RH/2;
+ return `<g transform="translate(${c.x} ${y}) scale(${0.6+0.4*p})" opacity="${cl(lt/0.12)}"><rect x="${-c.w/2}" y="-46" width="${c.w}" height="92" rx="46" fill="${P}" stroke="${r.col}" stroke-width="5"/>
+ <text y="16" text-anchor="middle" font-size="${c.w>400?46:40}" font-weight="900" fill="${T}">${c.txt}</text></g>`}
+
+function hook(lt){return head(0)
+ +lines(['تير ليست 📊'],R2,560,84,lt,0)
+ +lines(['رتّبنا عادات الصيانة','من «تمام» لـ «كارثة»'],T,700,92,lt-0.3,120)
+ +lines(['خمّن وين بتنحط قبل ما نحطها 👇'],G,1000,52,lt-0.9,0,800)
+ +board(lt-1.2,0)}
+
+// ---- item scene: card in top area, then it shrinks into its row ----
+function item(k,lab,txt,img,iw,ih,verd){const TF=2.75;return lt=>{const c=CH[k];
+ let s=head(k+1)+board(99,k,c.row,lt-TF-0.35);
+ const e=ease(lt/0.3),p=back(lt/0.32);
+ if(lt<TF+0.38){const f=ease((lt-TF)/0.38);
+  const cx=540+(c.x-540)*f,cy=700+(RY[c.row]+RH/2-700)*f,sc=(0.85+0.15*p)*(1-f*(1-c.w/920));
+  s+=`<g opacity="${cl(e*1.4)*(1-f*0.9)}" transform="translate(${cx} ${cy+(1-e)*80}) scale(${sc})" filter="url(#sh)">
+  <rect x="-460" y="-230" width="920" height="460" rx="44" fill="${W}"/>
+  <g transform="translate(0 -158)"><rect x="-130" y="-42" width="260" height="84" rx="42" fill="${R2}"/><text y="16" text-anchor="middle" font-size="46" font-weight="900" fill="${W}">${lab}</text></g>
+  ${txt.map((l,i)=>`<text x="${img?90:0}" y="${-10+i*92}" text-anchor="middle" font-size="64" font-weight="900" fill="${T}">${l}</text>`).join('')}
+  ${img?`<image href="${img}" x="${-420}" y="${-ih/2+40}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid meet" opacity="${1-f}"/>`:''}</g>`;}
+ // "where does it go?" + 3 dots on beats
+ if(lt>0.9&&lt<TF){const o=ease((lt-0.9)/0.3);let d='';for(let j=0;j<3;j++){const on=lt>1.3+j*B;d+=`<circle cx="${540+(1-j)*50}" cy="1060" r="14" fill="${on?R2:'#D9D8D4'}"/>`}
+  s+=`<g opacity="${o}"><text x="540" y="1010" text-anchor="middle" font-size="54" font-weight="900" fill="${G}">وين بتنحط؟ 🤔</text>${d}</g>`;}
+ s+=chip(k,lt-TF-0.3);
+ if(lt>TF+0.35){const r=ROWS[c.row];s+=pill(r.lab,r.col,W,620,440,lt-TF-0.35,68)+lines([verd],T,820,58,lt-TF-0.6,0,900);}
+ return s}}
+const I1=item(0,'رقم 1',['بأجّل الفحمات','لحد ما تصفّر'],'c_textar.png',230,176,'الصفير تنبيه… لا تستنّاه');
+const I2=item(1,'رقم 2',['بشتري القطعة','بالتحزير 🤷'],'c_mobis.png',200,190,'رقم الشاصي بيحسمها');
+const I3=item(2,'رقم 3',['بغيّر الزيت وبخلّي','الفلتر القديم'],'o_ofilt.png',220,166,'الفلتر القديم بيوسّخ الزيت الجديد');
+const I4=item(3,'رقم 4',['بغيّر الزيت والفلاتر','كل 5 أشهر تقريباً'],'o_valv.png',110,230,'هيك الصح ✅ ومش غلطة أصلاً 😉');
+
+function val(lt){return lines(['خلّي سيارتك','بخانة «تمام» 👌'],W,560,100,lt,130)
+ +fly('o_ofilt.png',230,174,250,2300,280,980,lt-0.5,0.45,-12)+fly('o_valv.png',150,312,540,2300,540,960,lt-0.58,0.45,4)+fly('o_afilt.png',230,170,830,2300,800,985,lt-0.66,0.45,12)
+ +`<g opacity="${ease((lt-1.2)/0.3)}"><text x="540" y="1230" text-anchor="middle" font-size="60" font-weight="900" fill="${W}">زيت أصلي + فلتر زيت + فلتر هوا</text></g>`
+ +`<g opacity="${ease((lt-1.7)/0.3)}"><text x="540" y="1330" text-anchor="middle" font-size="54" font-weight="800" fill="${W}">مطابق برقم الشاصي قبل الشحن</text></g>`
+ +pill('باكج كارانتيم 🛢️',W,R,1490,600,lt-2.2,60)}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 480) scale(${p})"><image href="logo_w.png" x="-380" y="-78" width="760" height="155" filter="url(#blk)"/></g>`
+ +lines(['وإنت بأي خانة؟ 👇','اكتبها بالتعليقات'],T,760,80,t-0.3,112,900)
+ +pill('اطلب من التطبيق',R,W,1090,680,t-0.8,58)
+ +`<g opacity="${ease((t-1.1)/0.4)}"><text x="540" y="1270" text-anchor="middle" font-size="62" font-weight="900" fill="${T}">أو واتساب 0785040907</text><text x="540" y="1370" text-anchor="middle" font-size="44" font-weight="800" fill="${G}">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[[6,P,hook],[7,P,I1],[7,P,I2],[7,P,I3],[7,P,I4],[7,R,val],[6,P,endc]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ const prev=SC[Math.max(0,i-1)][1];const wp=ease(lt/0.14);
+ let s=DEF+`<rect width="1080" height="1920" fill="url(#spot)"/>`;if(sc[1]!==P||prev!==P)s=DEF+`<rect width="1080" height="1920" fill="${i?prev:sc[1]}"/><rect y="${(1-wp)*1920}" width="1080" height="1920" fill="${sc[1]}"/>`;
+ if(sc[1]===P&&prev!==P&&lt>0.14)s=DEF+`<rect width="1080" height="1920" fill="url(#spot)"/>`;
+ s+=`<g opacity="${(i>=1&&i<=4)?1:cl(lt/0.06)}">${sc[2](lt)}</g>`;
+ if(i>0&&lt<0.08)s+=`<rect width="1080" height="1920" fill="#fff" opacity="${0.4*(1-lt/0.08)}"/>`;
+ document.getElementById('st').innerHTML=s;}
+['c_textar.png','c_mobis.png','o_ofilt.png','o_afilt.png','o_valv.png','logo_w.png'].forEach(f=>{const im=new Image();im.src=f});
+frame(0);
+</script></body></html>
