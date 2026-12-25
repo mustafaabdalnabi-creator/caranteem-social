@@ -1,0 +1,100 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-800-normal.woff2)}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-arabic-900-normal.woff2)}
+@font-face{font-family:TJ;font-weight:800;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:TJ;font-weight:900;src:url(node_modules/@fontsource/tajawal/files/tajawal-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:TJ,'Noto Color Emoji';background:#C8102E}
+#st{position:absolute;inset:0}
+</style></head><body><svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// 26 Dec reel RED: «قلّي إنك بتسوق بعمّان… بدون ما تقلّي 😂» (tell-me-without-telling-me meme format), 110 BPM
+const R='#C8102E',R2='#E0153A',RD='#9E0C24',W='#FFFFFF',K='#0B0B0E',K2='#111114',G='#8E8E96',P='#F7F6F3',BPM=110,B=60/BPM;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="22" stdDeviation="16" flood-opacity=".25"/></filter>
+<radialGradient id="rs" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#E0153A"/><stop offset=".65" stop-color="#C8102E"/><stop offset="1" stop-color="#9E0C24"/></radialGradient>
+<radialGradient id="hot"><stop offset="0" stop-color="#FFE27A"/><stop offset=".5" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"/></radialGradient></defs>`;
+function lines(arr,fg,y0,size,lt,gap,w=900){let s='';arr.forEach((l,i)=>{const t0=i*0.15;const p=back((lt-t0)/0.28);if(lt<t0)return;const y=y0+i*gap;
+  s+=`<text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fg}" transform="translate(540 ${y-size/3}) scale(${0.6+0.4*p}) translate(-540 ${-(y-size/3)})" opacity="${cl(p*1.5)}">${l}</text>`});return s}
+function fly(img,w,h,x0,y0,x1,y1,lt,dur=0.45,rot=-18){if(lt<0)return '';const p=ease(lt/dur);const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p;const fl=Math.sin(lt*3+x)*6;
+ return `<g transform="translate(${x} ${y+fl}) rotate(${rot*(1-p)})" filter="url(#sh)"><image href="${img}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/></g>`}
+function pill(txt,bg,fg,y,w,lt,size=60){if(lt<0)return '';const o=ease(lt/0.25);return `<g opacity="${o}" transform="translate(540 ${y}) scale(${0.8+0.2*back(lt/0.3)})"><rect x="${-w/2}" y="-58" width="${w}" height="116" rx="58" fill="${bg}"/><text y="${size*0.36}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${txt}</text></g>`}
+function head(k){let d='';for(let j=0;j<4;j++){d+=`<rect x="${540+(1.5-j)*70-26}" y="404" width="52" height="10" rx="5" fill="${j<k?W:'rgba(255,255,255,.3)'}"/>`}
+ return `<g><rect x="60" y="292" width="960" height="1" fill="rgba(255,255,255,.35)"/><image href="logo_w.png" x="390" y="318" width="300" height="61"/>${d}</g>`}
+// simple side-view car (faces right), origin = bottom centre between wheels; hotF = front-wheel glow 0..1
+function car(x,y,rot,s=1,hotF=0){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+ <path d="M-190 -40 Q-190 -92 -150 -96 L-95 -100 L-48 -160 Q-38 -170 -20 -170 L70 -170 Q92 -170 104 -156 L150 -100 L180 -94 Q200 -90 200 -60 L200 -40 Z" fill="${W}"/>
+ <path d="M-80 -104 L-40 -152 L18 -152 L18 -104 Z M34 -104 L34 -152 L78 -152 Q88 -152 96 -142 L126 -104 Z" fill="${K2}"/>
+ <rect x="186" y="-84" width="16" height="16" rx="4" fill="#FFD34D"/><rect x="-194" y="-84" width="12" height="16" rx="3" fill="${R2}"/>
+ ${hotF>0?`<circle cx="120" cy="-34" r="${80+20*hotF}" fill="url(#hot)" opacity="${hotF}"/>`:''}
+ ${[-110,120].map(c=>`<g transform="translate(${c} -34)"><circle r="42" fill="${K}"/><circle r="18" fill="${G}"/></g>`).join('')}</g>`}
+function badge(k,lt){const p=back(lt/0.3);return `<g transform="translate(540 560) scale(${p})"><circle r="64" fill="${W}"/><text y="26" text-anchor="middle" font-size="76" font-weight="900" fill="${R}">${k}</text></g>`}
+function sub(txt,y,lt,size=66){if(lt<0)return '';const e=ease(lt/0.3);return `<g opacity="${e}" transform="translate(0 ${(1-e)*30})"><text x="540" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${W}">${txt}</text></g>`}
+function hook(lt){const e=ease((lt-1.1)/0.4);
+ return head(0)+lines(['قلّي إنك','بتسوق بعمّان…'],W,700,118,lt,140)
+ +(lt>0.9?`<g opacity="${e}" transform="translate(540 ${1040}) rotate(${-4*e})"><rect x="-400" y="-90" width="800" height="150" rx="30" fill="${W}"/><text y="18" text-anchor="middle" font-size="84" font-weight="900" fill="${R}">بدون ما تقلّي 😂</text></g>`:'')
+ +car(540+(1-ease(lt/0.7))*-900,1460,0,1.25)}
+// 1) the hill: car on a steep climb, rolls back a little, then a prayer
+function S1(lt){const a=-24,rb=lt>1.0?Math.sin((lt-1.0)*5)*10*Math.exp(-(lt-1.0)*0.6):0;
+ const cx=540-rb*Math.cos(a*Math.PI/180),cy=1290-rb*Math.sin(a*Math.PI/180);
+ return head(1)+badge(1,lt)+lines(['طلعة بجبل عمّان…'],W,760,92,lt-0.15,0)
+ +`<polygon points="0,1530 1080,1050 1080,1180 0,1660" fill="${K}"/><line x1="0" y1="1595" x2="1080" y2="1115" stroke="${W}" stroke-width="8" stroke-dasharray="50 40" opacity=".7"/>`
+ +car(cx,cy-12,a,0.95)
+ +(lt>1.3?`<text x="${790}" y="${1080-ease((lt-1.3)/0.3)*30}" font-size="110" text-anchor="middle" opacity="${ease((lt-1.3)/0.3)}">🙏</text>`:'')
+ +sub('إيد عالهاند بريك… وإيد بتدعي',920,lt-1.4,64)}
+// 2) speed bumps: road scrolls, car bounces over every bump
+function S2(lt){const sp=520;let bumps='';for(let i=-1;i<9;i++){const x=((i*260-lt*sp)%2340+2340)%2340-200;bumps+=`<ellipse cx="${x}" cy="1400" rx="70" ry="34" fill="#FFD34D"/><ellipse cx="${x}" cy="1400" rx="70" ry="34" fill="none" stroke="${K}" stroke-width="10" stroke-dasharray="22 18"/>`}
+ const bo=Math.abs(Math.sin(lt*sp/260*Math.PI))*46,rr=Math.sin(lt*sp/260*Math.PI*2)*4;
+ return head(2)+badge(2,lt)+lines(['مطب كل 50 متر…'],W,760,92,lt-0.15,0)
+ +`<rect x="0" y="1400" width="1080" height="200" fill="${K}"/>`+bumps
+ +car(540,1400-bo,rr,0.95)
+ +sub('وكل واحد إله شكل 🫠',920,lt-1.2,70)}
+// 3) the long downhill: brakes on the whole way, front wheel heats up
+function S3(lt){const a=22,mv=lt*60;const ca=Math.cos(a*Math.PI/180),sa=Math.sin(a*Math.PI/180);const hot=cl((lt-0.8)/1.2);
+ let fl='';if(lt>1.2){for(let i=0;i<4;i++){const q=((lt-1.2)*1.1+i*0.25)%1;fl+=`<text x="${470+mv*ca+175+(i-1.5)*30}" y="${1330+mv*sa-q*170}" font-size="70" text-anchor="middle" opacity="${1-q}">🔥</text>`}}
+ return head(3)+badge(3,lt)+lines(['نزلة طويلة…'],W,760,92,lt-0.15,0)
+ +`<polygon points="0,1080 1080,1520 1080,1650 0,1210" fill="${K}"/><line x1="0" y1="1145" x2="1080" y2="1585" stroke="${W}" stroke-width="8" stroke-dasharray="50 40" opacity=".7"/>`
+ +fl+car(470+mv*ca,1270+mv*sa-12,a,0.95,hot)
+ +sub('والبريك شغّال من أولها لآخرها',920,lt-1.0,64)}
+// 4) traffic light turns green, horn from behind in the same second
+function S4(lt){const g=lt>1.3;const pb=lt-1.5;
+ const lamp=(y,c,on)=>`<circle cx="0" cy="${y}" r="62" fill="${on?c:'#2A2A30'}"/>${on?`<circle cx="0" cy="${y}" r="90" fill="${c}" opacity=".25"/>`:''}`;
+ return head(4)+badge(4,lt)+lines(['الإشارة صارت خضرا…'],W,760,92,lt-0.15,0)
+ +`<g transform="translate(300 1240)"><rect x="12" y="200" width="20" height="200" fill="${K}" transform="translate(-22 0)"/><rect x="-85" y="-210" width="170" height="420" rx="40" fill="${K}"/>${lamp(-120,'#FF3B3B',!g)}${lamp(0,'#FFC233',false)}${lamp(120,'#2EE57A',g)}</g>`
+ +car(720,1600,0,0.85)
+ +(pb>0?`<g transform="translate(760 1230) scale(${back(pb/0.25)}) rotate(${Math.sin(pb*40)*3*Math.exp(-pb*3)})"><path d="M-210 -90 H210 Q240 -90 240 -60 V40 Q240 70 210 70 H40 L0 130 L-20 70 H-210 Q-240 70 -240 40 V-60 Q-240 -90 -210 -90 Z" fill="${W}"/><text y="10" text-anchor="middle" font-size="76" font-weight="900" fill="${R}">بيييب! 📣</text></g>`:'')
+ +sub('وزامور من ورا بنفس الثانية',920,lt-1.6,64)}
+// twist: hills + downhills + bumps = brakes and oil on overtime
+function twist(lt){const chips=['طلعات','نزلات','مطبات'];let s='';chips.forEach((c,i)=>{const l=lt-i*0.3;if(l<0)return;const p=back(l/0.3);
+  s+=`<g transform="translate(${840-i*300} 620) scale(${p})"><rect x="-110" y="-60" width="220" height="110" rx="55" fill="${K}"/><text y="18" text-anchor="middle" font-size="56" font-weight="900" fill="${W}">${c}</text></g>`;
+  if(i<2&&l>0.15)s+=`<text x="${690-i*300}" y="642" text-anchor="middle" font-size="60" font-weight="900" fill="${W}">+</text>`});
+ const e=ease((lt-1.3)/0.35);
+ return head(4)+s+lines(['= 🤯'],W,800,100,lt-1.0,0)
+ +(lt>1.3?`<g opacity="${cl(e*1.4)}" transform="translate(540 ${1130+(1-e)*70})" filter="url(#sh)"><rect x="-460" y="-210" width="920" height="420" rx="52" fill="${W}"/>
+ <text y="-90" text-anchor="middle" font-size="62" font-weight="800" fill="${G}">يعني بعمّان</text>
+ <text y="5" text-anchor="middle" font-size="80" font-weight="900" fill="${K}">البريك والزيت</text>
+ <text y="110" text-anchor="middle" font-size="80" font-weight="900" fill="${R}">بشتغلوا أوفر تايم 😅</text></g>`:'')
+ +sub('فافحصهم وما تأجّل',1490,lt-2.4,62)}
+// solution: real products, VIN match
+function sol(lt){return head(4)+lines(['عشان هيك اختار الأصلي 👇'],W,540,80,lt,0)
+ +fly('c_ak.png',330,226,300,2300,330,790,lt-0.3,0.45,-14)+fly('c_ate.png',260,261,1000,2300,750,780,lt-0.38,0.45,12)
+ +sub('فحمات بريك أصلية',990,lt-0.7,58)
+ +fly('o_ofilt.png',230,174,250,2300,290,1230,lt-1.2,0.45,-12)+fly('o_shell.png',150,285,540,2300,540,1200,lt-1.28,0.45,4)+fly('o_afilt.png',230,170,830,2300,790,1235,lt-1.36,0.45,12)
+ +sub('باكج زيت + فلتر زيت + فلتر هوا',1420,lt-1.6,54)
+ +pill('مطابقين برقم الشاصي قبل الشحن ✓',K,W,1555,900,lt-2.2,50)}
+function endc(t){const p=back(t/0.45);return `<g transform="translate(540 480) scale(${p})"><image href="logo_w.png" x="-380" y="-78" width="760" height="155"/></g>`
+ +lines(['إنت أي رقم فيهم؟','1، 2، 3 ولا 4؟ 👇'],W,760,84,t-0.3,115,900)
+ +pill('اطلب من التطبيق',W,R,1080,680,t-0.8,58)
+ +`<g opacity="${ease((t-1.1)/0.4)}"><text x="540" y="1260" text-anchor="middle" font-size="62" font-weight="900" fill="${W}">أو واتساب 0785040907</text><text x="540" y="1360" text-anchor="middle" font-size="44" font-weight="800" fill="${W}" opacity=".85">توصيل لكل المحافظات · دفع عند الاستلام</text></g>`}
+const SC=[[5,hook],[7,S1],[7,S2],[7,S3],[7,S4],[7,twist],[8,sol],[5,endc]];
+let acc=0;const ST=SC.map(s=>{const a=acc;acc+=s[0];return a});const TOT=acc*B+0.6;
+window.CUTS=ST.map(x=>x*B);window.TOTAL=TOT;
+function frame(t){let i=SC.length-1;for(let k=0;k<SC.length;k++)if(t>=ST[k]*B)i=k;const lt=t-ST[i]*B;const sc=SC[i];
+ let s=DEF+`<rect width="1080" height="1920" fill="url(#rs)"/>`;
+ if(i>0&&lt<0.16){const wp=ease(lt/0.16);s+=`<rect x="${(1-wp)*1080}" width="1080" height="1920" fill="${RD}" opacity="${0.5*(1-wp)}"/>`}
+ s+=`<g opacity="${cl(lt/0.06)}">${sc[1](lt)}</g>`;
+ if(i>0&&lt<0.08)s+=`<rect width="1080" height="1920" fill="#fff" opacity="${0.45*(1-lt/0.08)}"/>`;
+ document.getElementById('st').innerHTML=s;}
+['c_ak.png','c_ate.png','o_ofilt.png','o_shell.png','o_afilt.png','logo_w.png'].forEach(f=>{const im=new Image();im.src=f});
+frame(0);
+</script></body></html>
