@@ -1,0 +1,32 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#FAFAF7">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// STYLE 06 · Doodle Sketch («شرح أداة»): dotted paper, hand-drawn wobbly strokes that draw themselves on (pathLength + dashoffset),
+// marker highlights, circles and arrows around UI, sketchy boxes. Great for explaining how to order in the app. 100 BPM demo ≈ 15s.
+window.DEF=`<defs><pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="22" cy="22" r="2.4" fill="#D9D9D2"/></pattern>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+<filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter></defs>`;
+const paper=()=>`<rect width="1080" height="1920" fill="#FAFAF7"/><rect width="1080" height="1920" fill="url(#dots)"/>`;
+// a hand-drawn stroke that draws on between d0..d0+dur seconds
+const ink=(d,lt,d0,dur=0.5,col=K,w=7)=>lt<d0?'':`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-ease((lt-d0)/dur)}" filter="url(#wob)"/>`;
+// wobbly rectangle / circle paths
+const box=(x,y,w,h,s=1)=>{const j=i=>(rnd(s+i)-.5)*10;return `M${x+j(1)},${y+j(2)} L${x+w+j(3)},${y+j(4)} L${x+w+j(5)},${y+h+j(6)} L${x+j(7)},${y+h+j(8)} Z`};
+const circ=(cx,cy,rx,ry,s=1)=>{let d='';for(let i=0;i<=40;i++){const a=i/36*Math.PI*2,r=1+(rnd(s+i)-.5)*0.06;d+=(i?'L':'M')+(cx+Math.cos(a)*rx*r)+','+(cy+Math.sin(a)*ry*r)}return d};
+const hl=(x,y,w,lt,d0,col='#FFD5DB')=>lt<d0?'':`<rect x="${x+w-w*ease((lt-d0)/0.35)}" y="${y}" width="${w*ease((lt-d0)/0.35)}" height="56" rx="10" fill="${col}" opacity=".9" transform="rotate(-1 ${x} ${y})"/>`;
+const word=(t,x,y,s,lt,d0,col=K,w=900)=>lt<d0?'':`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w}" fill="${col}" opacity="${ease((lt-d0)/0.25)}">${t}</text>`;
+function step(n,title,lt){return `<circle cx="930" cy="350" r="46" fill="${R}"/><text x="930" y="368" text-anchor="middle" font-size="50" font-weight="900" fill="#fff">${n}</text>`+hl(870-title.length*31,316,title.length*31+10,lt,0.2)+(lt<0.05?'':`<text x="860" y="370" text-anchor="start" direction="rtl" font-size="62" font-weight="900" fill="${K}" opacity="${ease((lt-0.05)/0.25)}">${title}</text>`)}
+const SC=[
+ [6,lt=>paper()+hl(240,700,600,lt,0.6)+word('كيف تطلب صح؟',540,760,110,lt,0)+word('بـ 3 خطوات ✏️',540,900,70,lt,0.4,R)+ink('M300 960 Q540 1000 780 955',lt,0.8,0.5,R,8)
+   +ink(box(340,1100,400,420,3),lt,1.1,0.8)+ink('M500 1140 L580 1140',lt,1.7,0.2)+ink(circ(540,1460,26,26,9),lt,1.8,0.3)+word('📱',540,1340,120,lt,2.0)],
+ [8,lt=>paper()+step(1,'افتح «زيت المحرك»',lt)+ink(box(300,520,480,860,11),lt,0.3,0.9)
+   +['قطع الغيار','زيت المحرك','قسم العناية'].map((t,i)=>ink(box(350,640+i*200,380,140,20+i),lt,0.9+i*0.15,0.4)+word(t,540,725+i*200,52,lt,1.0+i*0.15,i==1?K:G,i==1?900:700)).join('')
+   +ink(circ(540,915,250,110,31),lt,2.0,0.6,R,9)+ink('M840 1180 Q900 1060 800 960',lt,2.5,0.4,R,8)+ink('M800 960 L835 975 M800 960 L812 995',lt,2.8,0.2,R,8)+word('هون 👈',900,1240,50,lt,2.8,R)],
+ [8,lt=>{let s=paper()+step(2,'ابعت رقم الشاصي',lt);for(let i=0;i<17;i++){const x=130+i*48;s+=ink(box(x,760,40,80,40+i),lt,0.3+i*0.04,0.2,K,5)}
+   return s+word('17 خانة',540,940,64,lt,1.2)+ink('M540 1000 L540 1140',lt,1.5,0.3,R,8)+ink('M515 1110 L540 1145 L565 1110',lt,1.75,0.2,R,8)
+   +ink(box(240,1190,600,180,51),lt,1.9,0.5)+word('بنطابق القطعة لسيارتك',540,1265,52,lt,2.2)+word('قبل الشحن ✅',540,1335,46,lt,2.4,R)}],
+ [8,lt=>paper()+step(3,'استلم وادفع عند الباب',lt)+ink(box(260,620,300,240,61),lt,0.3,0.6)+ink('M260 620 L410 540 L560 620 M410 540 L410 860',lt,0.8,0.4)
+   +ink('M620 760 H860 V900 H620 Z M860 800 H930 L960 850 V900 H860',lt,1.2,0.7)+ink(circ(680,920,30,30,71),lt,1.8,0.2)+ink(circ(900,920,30,30,72),lt,1.9,0.2)+ink('M560 780 H600 M540 820 H600',lt,2.0,0.2,G,5)
+   +hl(250,1080,580,lt,2.3)+word('💵 دفع عند الاستلام',540,1140,66,lt,2.2)+word('🚚 لكل المحافظات الـ 12',540,1260,56,lt,2.6,R)],
+ [5,lt=>paper()+`<g opacity="${ease(lt/.4)}"><image href="logo_w.png" x="270" y="760" width="540" height="111" filter="url(#blk)"/></g>`+ink('M260 920 Q540 960 820 915',lt,0.4,0.5,R,9)+word('سؤال؟ واتساب 0785040907',540,1060,54,lt,0.8)]];
+FX.run(SC,100,{flash:false});
+</script></body></html>

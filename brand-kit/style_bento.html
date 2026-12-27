@@ -1,0 +1,31 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#F7F6F3">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// STYLE 02 · Bento Grid («مميّزات منتج»): rounded tiles drop in one by one (stagger), counters count up, then the camera zooms into one tile per beat-group and back out. 110 BPM demo ≈ 14s.
+// Edit TILES (x,y,w,h inside the safe area 70–1010 × 300–1620) and FOCUS order. Facts only from BRAND.md.
+window.DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter>
+<filter id="sh"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-opacity=".14"/></filter>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.2" fill="#DAD8D2"/></pattern></defs>`;
+const num=(v,p)=>Math.round(v*ease(p)).toLocaleString('en-US');
+const VIN=n=>{let s='';for(let i=0;i<17;i++)s+=`<rect x="${-221+i*26}" y="-20" width="20" height="40" rx="5" fill="${i<n?R2:'#2E2E34'}"/>`;return s};
+const TILES=[
+ {x:70,y:300,w:940,h:300,bg:W,f:(lt)=>`<image href="logo_w.png" x="${940/2-210}" y="70" width="420" height="86" filter="url(#blk)"/>`+txt('ليش كارانتيم؟',470,230,76,K,lt-0.2)},
+ {x:70,y:630,w:455,h:360,bg:R,f:(lt)=>txt(num(15000,(lt-.1)/1.2)+'+',227,200,96,W,lt,900,'middle','ltr')+txt('زبون',227,280,52,'#FFD5DB',lt-.2,800)},
+ {x:555,y:630,w:455,h:170,bg:K,f:(lt)=>txt(num(30000,(lt-.1)/1.2)+'+',227,85,70,W,lt,900,'middle','ltr')+txt('طلب واصل',227,140,38,G,lt-.2,800)},
+ {x:555,y:820,w:455,h:170,bg:W,f:(lt)=>txt(num(12,(lt-.1)/1)+'',110,115,96,R,lt,900,'middle','ltr')+txt('محافظة',300,105,48,K,lt-.2,900)},
+ {x:70,y:1020,w:455,h:300,bg:W,f:(lt)=>`<image href="o_shell.png" x="${227-90+Math.sin(lt*2)*4}" y="20" width="180" height="200" preserveAspectRatio="xMidYMid meet"/>`+txt('زيت + فلتر زيت + فلتر هوا',227,265,30,K,lt-.2,800)},
+ {x:555,y:1020,w:455,h:300,bg:K,f:(lt)=>`<g transform="translate(227 110)">${VIN(Math.floor(cl(lt/1.2)*17))}</g>`+txt('مطابق برقم الشاصي',227,215,40,W,lt-.3,900)+txt('قبل الشحن',227,265,30,G,lt-.4,800)},
+ {x:70,y:1350,w:940,h:250,bg:W,f:(lt)=>txt('💵 دفع عند الاستلام',470,105,58,K,lt,900)+txt('🚚 توصيل لكل المحافظات · 💬 واتساب',470,185,40,R,lt-.2,800)}];
+function grid(lt,cam){let s='';TILES.forEach((T,i)=>{const d=i*0.22,p=back((lt-d)/0.4);if(lt<d)return;const cx=T.x+T.w/2,cy=T.y+T.h/2;
+ const hi=cam&&cam.i===i;s+=`<g transform="translate(${cx} ${cy}) scale(${0.7+0.3*p}) translate(${-cx} ${-cy})" opacity="${cl(p*1.4)*(cam&&!hi?1-0.55*cam.p:1)}">
+ <rect x="${T.x}" y="${T.y}" width="${T.w}" height="${T.h}" rx="40" fill="${T.bg}" filter="url(#sh)" ${hi?`stroke="${R}" stroke-width="${6*cam.p}"`:''}/>
+ <g transform="translate(${T.x} ${T.y})">${T.f(lt-d-0.15)}</g></g>`});return s}
+function focus(i,lt){const T=TILES[i],cx=T.x+T.w/2,cy=T.y+T.h/2,z=Math.min(1.6,900/T.w*0.95,1100/T.h*0.6);
+ const p=eio(lt/0.5)-eio((lt-window.B*3.3)/0.5);const s=lerp(1,z,p),tx=lerp(0,540-cx,p),ty=lerp(0,960-cy,p);
+ return `<rect width="1080" height="1920" fill="${P}"/><rect width="1080" height="1920" fill="url(#dots)"/><g transform="translate(540 960) scale(${s}) translate(-540 -960) translate(${tx} ${ty})">${grid(9,{i,p})}</g>`}
+const SC=[[8,lt=>`<rect width="1080" height="1920" fill="${P}"/><rect width="1080" height="1920" fill="url(#dots)"/>`+grid(lt)],
+ [4,lt=>focus(1,lt)],[4,lt=>focus(5,lt)],[4,lt=>focus(6,lt)],
+ [5,lt=>`<rect width="1080" height="1920" fill="${P}"/><rect width="1080" height="1920" fill="url(#dots)"/><g opacity="${1-ease(lt/0.6)*0.8}">${grid(9)}</g>`
+  +`<g opacity="${ease((lt-.4)/.4)}"><rect x="140" y="820" width="800" height="280" rx="50" fill="${K}"/></g>`+txt('📲 اطلب من التطبيق',540,990,70,W,lt-0.5)]];
+FX.run(SC,110,{flash:false});
+</script></body></html>

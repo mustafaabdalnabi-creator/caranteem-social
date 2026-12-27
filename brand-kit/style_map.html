@@ -1,0 +1,35 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#0B0B0E">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// STYLE 04 · Documentary Map («أرقام ومسافات»): dark documentary look, coordinate grid, stylised Jordan outline (ILLUSTRATIVE, not survey-accurate),
+// routes drawn from Amman to each governorate one per half-beat with a counter, camera push. 100 BPM demo ≈ 15s.
+// Never print distances/times unless verified; label the map «خريطة توضيحية».
+window.DEF=`<defs><filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="vig" cx="50%" cy="48%" r="70%"><stop offset="0" stop-color="#17171c"/><stop offset="1" stop-color="#050507"/></radialGradient>
+<pattern id="grid" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M90 0H0V90" fill="none" stroke="#1d1d23" stroke-width="2"/></pattern></defs>`;
+const K0=230,X0=60,Y0=470,prj=(lon,lat)=>[X0+(lon-34.85)*K0*0.857,Y0+(33.45-lat)*K0];
+const BORDER=[[35.55,32.68],[35.95,32.72],[36.4,32.38],[36.84,32.31],[38.79,33.37],[39.30,32.23],[37.0,31.5],[38.0,30.5],[37.5,30.0],[36.75,29.87],[36.5,29.5],[36.07,29.19],[34.96,29.36],[35.2,30.0],[35.4,30.9],[35.5,31.5],[35.55,31.9],[35.57,32.4]];
+const AMM=[35.93,31.95];
+// governorate centres (approx.), label side: 1 = right of dot, -1 = left
+const GOV=[['إربد',35.85,32.55,-1],['عجلون',35.75,32.33,-1],['جرش',35.90,32.28,1],['المفرق',36.21,32.34,1],['الزرقاء',36.09,32.07,1],['البلقاء',35.73,32.04,-1],['مأدبا',35.79,31.72,-1],['الكرك',35.70,31.18,-1],['الطفيلة',35.60,30.84,-1],['معان',35.73,30.19,1],['العقبة',35.0,29.53,1]];
+function map(lt,n,showAll){const pts=BORDER.map(p=>prj(...p));const d='M'+pts.map(p=>p.join(',')).join('L')+'Z';const dl=ease(lt/1.4);
+ let s=`<path d="${d}" fill="#141418" stroke="${W}" stroke-width="4" opacity=".9" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-dl}"/>`;
+ const [ax,ay]=prj(...AMM);
+ GOV.forEach((g,i)=>{if(i>=n&&!showAll)return;const [x,y]=prj(g[1],g[2]);const p=showAll?1:ease((lt-1.4-i*window.B/2)/0.35);if(p<=0)return;
+  const mx=(ax+x)/2+(y-ay)*0.18,my=(ay+y)/2-(x-ax)*0.18;
+  s+=`<path d="M${ax},${ay} Q${mx},${my} ${x},${y}" fill="none" stroke="${R2}" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-p}" filter="url(#glow)"/>`
+   +`<circle cx="${x}" cy="${y}" r="${10*back(p)}" fill="${W}"/>`
+   +(i>=7&&!showAll?`<g opacity="${p}"><text x="${x+g[3]*30}" y="${y+12}" text-anchor="${g[3]>0?'start':'end'}" direction="ltr" font-size="32" font-weight="800" fill="${W}">${g[0]}</text></g>`:'')});
+ s+=`<circle cx="${ax}" cy="${ay}" r="${16+4*Math.sin(lt*6)}" fill="${R}" filter="url(#glow)"/><text x="${ax+34}" y="${ay+14}" text-anchor="start" direction="ltr" font-size="40" font-weight="900" fill="${R2}">عمان</text>`;return s}
+function hud(lt,n){return `<text x="1010" y="360" text-anchor="start" direction="rtl" font-size="34" font-weight="800" fill="${G}">ملف التوصيل · الأردن</text>`
+ +`<text x="1010" y="${1600}" text-anchor="start" direction="rtl" font-size="28" font-weight="700" fill="#55555c">خريطة توضيحية</text>`
+ +`<text x="70" y="1600" direction="ltr" font-size="28" font-weight="700" fill="#55555c">31.95°N 35.93°E</text>`
+ +`<g transform="translate(250 380)"><rect x="-180" y="-70" width="360" height="140" rx="24" fill="#16161b" stroke="#2a2a30" stroke-width="3"/><text y="22" text-anchor="middle" direction="ltr" font-size="72" font-weight="900" fill="${W}">${n} <tspan fill="${G}" font-size="44">/ 12</tspan></text></g>`}
+const SC=[[16,lt=>{const n=Math.min(12,1+Math.max(0,Math.floor((lt-1.4)/(window.B/2))+1));const z=lerp(1.25,1,eio(lt/6));
+   const cur=n<=1?'عمان':GOV[Math.min(10,n-2)][0];const cp=lt<1.4?ease(lt/0.3):ease(((lt-1.4)%(window.B/2))/0.15);
+   return `<rect width="1080" height="1920" fill="url(#vig)"/><rect width="1080" height="1920" fill="url(#grid)"/><g transform="translate(540 960) scale(${z}) translate(-540 -960)">${map(lt,n-1)}</g>`+hud(lt,Math.min(12,Math.max(1,n)))
+    +`<g transform="translate(540 1490)"><rect x="-300" y="-70" width="600" height="130" rx="30" fill="${R}" opacity=".95"/><text y="${22+(1-cp)*20}" text-anchor="middle" font-size="68" font-weight="900" fill="${W}" opacity="${cp}">📍 ${cur}</text></g>`}],
+ [8,lt=>`<rect width="1080" height="1920" fill="url(#vig)"/><rect width="1080" height="1920" fill="url(#grid)"/><g opacity="${1-0.7*ease(lt/0.5)}">${map(9,12,true)}</g>`
+   +`<rect x="90" y="760" width="900" height="420" rx="44" fill="${K}" opacity="${ease(lt/0.4)*0.94}"/>`+txt('توصيل لكل',540,900,96,W,lt-0.2)+txt('المحافظات الـ 12',540,1030,104,R2,lt-0.5)+txt('💵 والدفع عند الاستلام',540,1130,50,W,lt-0.9,800)]];
+FX.run(SC,100,{flash:false});
+</script></body></html>

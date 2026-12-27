@@ -1,0 +1,24 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#0B0B0E">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// STYLE 01 · Kinetic Typography («جملة قوية»): word-wall background + key phrase slams, one word per beat, stacked statements. 120 BPM demo ≈ 12s.
+// Swap WALL / SLAM / STACK for a new topic. Keep text inside y 285–1635.
+const WALL=['أصلي','مطابق','زيت','فلاتر','بريك','بواجي','توصيل','واتساب','رقم الشاصي','دفع عند الاستلام','12 محافظة'];
+window.DEF=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter></defs>`;
+function wall(lt,col,hi){let s='';for(let r=0;r<16;r++){const y=150+r*120,dir=r%2?1:-1,off=((lt*90*dir)+r*173)%600;let row='';
+ for(let k=0;k<12;k++)row+=WALL[(r*3+k)%WALL.length]+'   ·   ';
+ s+=`<text x="${-300+off}" y="${y}" text-anchor="end" direction="rtl" font-size="78" font-weight="900" fill="${col}" opacity="${hi&&r%5==2?0.9:1}">${row}</text>`}return s}
+function slam(word,lt,fg,size=260){const p=ease(lt/0.22);const sc=lerp(2.6,1,p);return `<g transform="translate(540 1000) scale(${sc}) rotate(${(1-p)*-6})" opacity="${cl(lt/0.08)}"><text y="${size*0.35}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}">${word}</text></g>`}
+const SC=[
+ [6,lt=>`<rect width="1080" height="1920" fill="${K}"/>`+wall(lt,'#2a2a31')+`<rect x="60" y="760" width="960" height="430" rx="40" fill="${K}" opacity=".92"/>`
+   +txt('قطعة أصلية',540,880,120,W,lt-0.1)+txt('مطابقة',540,1010,120,R2,lt-0.45)+txt('لسيارتك.',540,1140,120,W,lt-0.8)],
+ [2,lt=>`<rect width="1080" height="1920" fill="${W}"/>`+slam('زيت',lt,K)],
+ [2,lt=>`<rect width="1080" height="1920" fill="${R}"/>`+slam('فلاتر',lt,W)],
+ [2,lt=>`<rect width="1080" height="1920" fill="${K}"/>`+slam('بريك',lt,W)],
+ [2,lt=>`<rect width="1080" height="1920" fill="${W}"/>`+slam('بواجي',lt,R)],
+ [6,lt=>{const k=Math.min(2,Math.floor(lt/(window.B*1.5)));const L=['مش تحزير.','مش «بتركب».','رقم الشاصي.'];let s=`<rect width="1080" height="1920" fill="${R}"/>`;
+   L.forEach((l,i)=>{if(i>k)return;const fade=i<k?0.35:1,lt2=lt-i*window.B*1.5;s+=`<g opacity="${fade}">`+txt(l,540,820+i*170,i==2?140:110,W,lt2)+`</g>`});
+   if(k==2){const u=ease((lt-window.B*3.3)/0.4);s+=`<rect x="${540-400*u}" y="1170" width="${800*u}" height="14" rx="7" fill="${W}"/>`}return s}],
+ [4,lt=>`<rect width="1080" height="1920" fill="${K}"/>`+wall(lt*0.5,'#202027')+`<g transform="translate(540 900) scale(${back(lt/0.4)})"><image href="logo_w.png" x="-330" y="-68" width="660" height="135"/></g>`+txt('اطلب صح من أول مرة',540,1120,64,W,lt-0.4,800)]];
+FX.run(SC,120);
+</script></body></html>

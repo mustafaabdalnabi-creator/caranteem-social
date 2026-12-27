@@ -29,6 +29,17 @@ Hooks that worked: questions to the driver, "مش لأي حدا", "كارانت�
 Products (transparent PNG): o_tot (Totachi), o_shell (Shell Helix 1L, from Mustafa 29/11), sf (Senfineco), c_lm (Liqui Moly), o_kixx, o_valv, o_ofilt/o_afilt (filters), c_ak/c_ate/c_textar (brake pads), c_denso2/c_he/c_mobis (plugs), c_inj (injector cleaner), c_mos.
 Never redraw or invent product packaging, logos or certifications; use these images as they are.
 
+## Motion styles library (added at Mustafa's request, 27/12)
+Six reusable styles, each a 9:16 demo page in CarAnteem identity (style_*.html, shared fx.css + fx.js: define SC=[[beats,fn(lt,t)],...], call FX.run(SC,BPM)).
+Render/preview exactly like the reels (node shot.js / node render.js). Copy the file, change the scenes, keep text in y 285–1635, facts only from this file.
+Rotate styles too: don't use the same style two posts in a row.
+- 01 Kinetic Typography «جملة قوية» – style_kinetic.html: scrolling word-wall background, one word slammed per beat (colour flips), stacked statements. ikea.html is the older variant.
+- 02 Bento Grid «مميّزات منتج» – style_bento.html: rounded tiles drop in staggered, counters count up, camera zooms into one tile at a time. Best for features / why-us / numbers.
+- 03 Paper Collage «قصة براند» – style_collage.html: paper grain, torn-paper labels, cut-out product stickers with white border, tape, notes crossed out, red stamp. Best for brand story (real facts only, never invent a founding story).
+- 04 Documentary Map «أرقام ومسافات» – style_map.html: dark documentary map of Jordan (stylised outline, always labelled «خريطة توضيحية»), routes drawn from Amman to the 12 governorates with a counter and a red name pill. Never print distances/times unless verified.
+- 05 3D Glass «إبهار بصري» – style_glass.html (HTML, not SVG): frosted-glass cards in CSS 3D over moving red/white light blobs, product PNG pops out of the glass, cards fan out at the end. Best for packages / product hero.
+- 06 Doodle Sketch «شرح أداة» – style_doodle.html: dotted paper, hand-drawn wobbly strokes that draw themselves, marker highlight, circles/arrows around app buttons. Best for how-to (ordering in the app, where to find the VIN...).
+
 ## Music
 Never reuse the previous reel's track. Generate a new one with python (numpy/scipy) by adapting one of
 music_house.py, music_detective.py, music_dark_cinematic.py, music_pop.py (change BPM, key, cut times, seed).
