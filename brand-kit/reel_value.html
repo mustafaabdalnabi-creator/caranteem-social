@@ -1,0 +1,95 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"><style>
+.card{position:absolute;border-radius:56px;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.06));border:2px solid rgba(255,255,255,.38);
+ backdrop-filter:blur(28px) saturate(140%);box-shadow:0 40px 80px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);color:#fff;direction:rtl;text-align:center;transform-style:preserve-3d}
+.blob{position:absolute;border-radius:50%;filter:blur(60px)}
+.t{position:absolute;left:0;right:0;font-weight:900;color:#fff;direction:rtl;text-align:center}
+</style></head><body style="background:#0B0B0E"><div id="st"></div>
+<script src="fx.js"></script><script>
+// Reel BLACK brand film «قيمة كارانتيم»: every car has a VIN, every part has a number, CarAnteem matches them before shipping.
+// Styles mixed: kinetic word-wall hook, VIN strip, parts, match stamp, bento numbers, documentary map (12 governorates), 3D glass package, kinetic end. 92 BPM.
+const BPM=92;
+const SV=c=>`<svg width="1080" height="1920" viewBox="0 0 1080 1920" direction="rtl" style="position:absolute;inset:0">${DEFS}${c}</svg>`;
+let GSEED=1;
+const DEFS=`<defs><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter>
+<filter id="sh"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-opacity=".3"/></filter>
+<filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+<radialGradient id="vig" cx="50%" cy="46%" r="72%"><stop offset="0" stop-color="#1c1c22"/><stop offset="1" stop-color="#040406"/></radialGradient>
+<pattern id="grid" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M90 0H0V90" fill="none" stroke="#1b1b21" stroke-width="2"/></pattern>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.2" fill="#DAD8D2"/></pattern></defs>`;
+const grain=t=>`<div style="position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:screen;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='${Math.floor(t*12)%50}'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E&quot;)"></div>`;
+const VIN='KMHD841C5LU123456'.split('');
+function strip(y,n,bw=54,gap=6,col=K2){const x0=540-(17*bw+16*gap)/2;let s='';VIN.forEach((c,i)=>{if(i>=n)return;const x=x0+i*(bw+gap);
+ s+=`<rect x="${x}" y="${y}" width="${bw}" height="84" rx="10" fill="${col}"/><text x="${x+bw/2}" y="${y+60}" text-anchor="middle" direction="ltr" font-size="46" font-weight="900" fill="${W}">${c}</text>`});return s}
+// ---- S1 kinetic hook
+const WALL=['زيت','فلاتر','فحمات','بواجي','رقم الشاصي','أصلي','مطابق','توصيل','12 محافظة','دفع عند الاستلام'];
+function wall(lt,col){let s='';for(let r=0;r<16;r++){const y=150+r*120,dir=r%2?1:-1,off=((lt*70*dir)+r*173)%600;let row='';for(let k=0;k<12;k++)row+=WALL[(r*3+k)%WALL.length]+'   ·   ';
+ s+=`<text x="${-300+off}" y="${y}" text-anchor="end" direction="rtl" font-size="78" font-weight="900" fill="${col}">${row}</text>`}return s}
+const s1=lt=>SV(`<rect width="1080" height="1920" fill="${K}"/>`+wall(lt,'#24242a')+`<rect width="1080" height="1920" fill="url(#vig)" opacity=".75"/>`
+ +txt('كل سيارة',540,880,140,W,lt-0.1)+txt('إلها رقم شاصي',540,1050,120,R2,lt-0.6)+`<rect x="${540-300*ease((lt-1.2)/0.5)}" y="1110" width="${600*ease((lt-1.2)/0.5)}" height="10" rx="5" fill="${R}"/>`);
+// ---- S2 VIN strip fills
+const s2=lt=>{const n=Math.floor(cl((lt-0.3)/1.3)*17+0.001);const z=lerp(1.06,1,eio(lt/2.6));
+ return SV(`<rect width="1080" height="1920" fill="${W}"/><g transform="translate(540 960) scale(${z}) translate(-540 -960)">`+txt('17 خانة',540,760,170,K,lt)+`<g filter="url(#sh)">${strip(900,n)}</g>`
+  +(n>=17?txt('وكل خانة بتحكي إشي عن سيارتك',540,1120,52,R,lt-1.7,800):'')+`<text x="540" y="1230" text-anchor="middle" font-size="30" font-weight="700" fill="${G}">(رقم توضيحي)</text></g>`)};
+// ---- S3 parts have numbers
+const PARTS=[['c_denso2.png',900,772],['o_ofilt.png',571,432],['c_ate.png',0,0]];
+const s3=lt=>{let s=`<rect width="1080" height="1920" fill="${R}"/>`+txt('وكل قطعة',540,620,130,W,lt)+txt('إلها رقم',540,770,130,K,lt-0.35);
+ [['c_denso2.png',250],['o_ofilt.png',540],['c_ate.png',830]].forEach((p,i)=>{const d=0.6+i*0.18,q=back((lt-d)/0.4);if(lt<d)return;
+  s+=`<g transform="translate(${p[1]} ${1080+(1-q)*200})" opacity="${cl((lt-d)/0.1)}"><rect x="-130" y="-130" width="260" height="260" rx="40" fill="${W}" filter="url(#sh)"/><image href="${p[0]}" x="-105" y="-105" width="210" height="210" preserveAspectRatio="xMidYMid meet"/>
+  <rect x="-120" y="160" width="240" height="64" rx="32" fill="${K}"/><text y="203" text-anchor="middle" font-size="34" font-weight="900" fill="${W}">رقم قطعة</text></g>`});
+ return SV(s+txt('ولازم الرقمين يركبوا على بعض',540,1440,52,W,lt-1.4,800))};
+// ---- S4 the match
+const s4=lt=>{const L=ease((lt-0.7)/0.6),st=lt-1.5,p=ease(st/0.15);let s=`<rect width="1080" height="1920" fill="url(#vig)"/><rect width="1080" height="1920" fill="url(#grid)" opacity=".6"/>`
+ +`<g transform="translate(540 440) scale(.88) translate(-540 -472)">${strip(430,17,54,6,'#1d1d23')}</g>`+`<text x="540" y="560" text-anchor="middle" font-size="36" font-weight="800" fill="${G}">رقم شاصي سيارتك</text>`
+ +`<path d="M540 600 V${600+240*L}" stroke="${R2}" stroke-width="6" stroke-dasharray="14 12"/>`
+ +`<g transform="translate(540 1010)"><rect x="-170" y="-170" width="340" height="340" rx="50" fill="${W}" filter="url(#sh)"/><image href="o_ofilt.png" x="-140" y="-120" width="280" height="240" preserveAspectRatio="xMidYMid meet"/></g>`
+ +`<text x="540" y="1240" text-anchor="middle" font-size="36" font-weight="800" fill="${G}">رقم القطعة</text>`;
+ if(st>0)s+=`<g transform="translate(540 1010) rotate(-10) scale(${lerp(2.2,1,p)})" opacity="${p}" filter="url(#rough)"><rect x="-260" y="-85" width="520" height="170" rx="20" fill="${K}" fill-opacity=".8" stroke="${R2}" stroke-width="12"/><text y="32" text-anchor="middle" font-size="100" font-weight="900" fill="${R2}">مطابق</text></g>`;
+ return SV(s+txt('كارانتيم بتطابقهم',540,1400,92,W,lt-2.0)+txt('قبل ما نشحن',540,1510,70,R2,lt-2.3))};
+// ---- S5 bento numbers
+const num=(v,p)=>Math.round(v*ease(p)).toLocaleString('en-US');
+const s5=lt=>{const T=[[70,330,940,250,W,(l)=>`<image href="logo_w.png" x="${470-180}" y="50" width="360" height="74" filter="url(#blk)"/>`+txt('والنتيجة؟ ثقة بالأرقام',470,195,56,K,l-0.1)],
+ [70,610,455,420,R,(l)=>txt(num(15000,l/1.3)+'+',227,220,92,W,l,900,'middle','ltr')+txt('زبون',227,310,54,'#FFD5DB',l-.2,800)],
+ [555,610,455,420,K,(l)=>txt(num(30000,l/1.3)+'+',227,220,92,W,l,900,'middle','ltr')+txt('طلب واصل',227,310,50,G,l-.2,800)],
+ [70,1060,940,300,W,(l)=>txt(num(25000,l/1.3)+'+',470,150,104,R,l,900,'middle','ltr')+txt('سيارة محفوظة بكراج التطبيق',470,240,50,K,l-.2,800)]];
+ const z=lerp(1,1.05,lt/4);let s=`<rect width="1080" height="1920" fill="${P}"/><rect width="1080" height="1920" fill="url(#dots)"/><g transform="translate(540 900) scale(${z}) translate(-540 -900)">`;
+ T.forEach((q,i)=>{const d=i*0.18,p=back((lt-d)/0.4);if(lt<d)return;const cx=q[0]+q[2]/2,cy=q[1]+q[3]/2;
+  s+=`<g transform="translate(${cx} ${cy}) scale(${0.75+0.25*p}) translate(${-cx} ${-cy})" opacity="${cl(p*1.4)}"><rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" rx="44" fill="${q[4]}" filter="url(#sh)"/><g transform="translate(${q[0]} ${q[1]})">${q[5](lt-d-0.15)}</g></g>`});
+ return SV(s+'</g>')};
+// ---- S6 documentary map
+const K0=230,X0=60,Y0=430,prj=(lon,lat)=>[X0+(lon-34.85)*K0*0.857,Y0+(33.45-lat)*K0];
+const BORDER=[[35.55,32.68],[35.95,32.72],[36.4,32.38],[36.84,32.31],[38.79,33.37],[39.30,32.23],[37.0,31.5],[38.0,30.5],[37.5,30.0],[36.75,29.87],[36.5,29.5],[36.07,29.19],[34.96,29.36],[35.2,30.0],[35.4,30.9],[35.5,31.5],[35.55,31.9],[35.57,32.4]];
+const GOV=[[35.85,32.55],[35.75,32.33],[35.90,32.28],[36.21,32.34],[36.09,32.07],[35.73,32.04],[35.79,31.72],[35.70,31.18],[35.60,30.84],[35.73,30.19],[35.0,29.53]],AMM=[35.93,31.95];
+const s6=lt=>{const pts=BORDER.map(p=>prj(...p)),d='M'+pts.map(p=>p.join(',')).join('L')+'Z',[ax,ay]=prj(...AMM);const z=lerp(1.12,1,eio(lt/3));
+ let m=`<path d="${d}" fill="#131317" stroke="${W}" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-ease(lt/0.9)}"/>`;let n=1;
+ GOV.forEach((g,i)=>{const p=ease((lt-0.9-i*0.13)/0.3);if(p<=0)return;n++;const [x,y]=prj(...g),mx=(ax+x)/2+(y-ay)*0.18,my=(ay+y)/2-(x-ax)*0.18;
+  m+=`<path d="M${ax},${ay} Q${mx},${my} ${x},${y}" fill="none" stroke="${R2}" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-p}" filter="url(#glow)"/><circle cx="${x}" cy="${y}" r="${10*back(p)}" fill="${W}"/>`});
+ m+=`<circle cx="${ax}" cy="${ay}" r="${16+4*Math.sin(lt*6)}" fill="${R}" filter="url(#glow)"/>`;
+ const done=lt>2.6,cp=ease((lt-2.6)/0.35);
+ return SV(`<rect width="1080" height="1920" fill="url(#vig)"/><rect width="1080" height="1920" fill="url(#grid)"/><g transform="translate(540 900) scale(${z}) translate(-540 -900)">${m}</g>`
+  +`<text x="1010" y="330" text-anchor="start" direction="rtl" font-size="34" font-weight="800" fill="${G}">من عمان… لكل الأردن</text>`
+  +`<g transform="translate(220 320)"><rect x="-150" y="-62" width="300" height="124" rx="24" fill="#16161b" stroke="#2a2a30" stroke-width="3"/><text y="22" text-anchor="middle" direction="ltr" font-size="68" font-weight="900" fill="${W}">${n} <tspan fill="${G}" font-size="40">/ 12</tspan></text></g>`
+  +`<text x="1010" y="1600" text-anchor="start" direction="rtl" font-size="26" font-weight="700" fill="#55555c">خريطة توضيحية</text>`
+  +(done?`<g transform="translate(540 1440) scale(${0.8+0.2*back(cp)})" opacity="${cp}"><rect x="-420" y="-90" width="840" height="180" rx="40" fill="${R}"/><text y="-8" text-anchor="middle" font-size="64" font-weight="900" fill="${W}">توصيل لكل المحافظات</text><text y="58" text-anchor="middle" font-size="42" font-weight="800" fill="#FFD5DB">💵 والدفع عند الاستلام</text></g>`:''))};
+// ---- S7 3D glass package (HTML)
+const CARDS=[['o_shell.png','زيت أصلي'],['o_ofilt.png','فلتر زيت'],['o_afilt.png','فلتر هوا']];
+const s7=(lt,t)=>{const blobs=[[R,520,300+Math.sin(t*.7)*120,700],[R2,380,1300+Math.cos(t*.6)*140,180],['#ffffff',260,900+Math.sin(t*.9)*200,-60],['#5a0a16',600,1500,600]]
+  .map(b=>`<div class="blob" style="width:${b[1]}px;height:${b[1]}px;background:${b[0]};top:${b[2]-b[1]/2}px;left:${b[3]}px;opacity:.75"></div>`).join('');
+ let h='';[2,1,0].forEach((i,k)=>{const d=k*0.15,p=eio((lt-d)/0.7),q=back((lt-d-0.3)/0.5);
+  h+=`<div class="card" style="width:600px;height:700px;left:${540-300+(i-1)*250*p}px;top:${1000-350+(i-1)*-50*p}px;opacity:${cl((lt-d)/0.2)};transform:translateZ(${lerp(-500,(1-i)*-120,p)}px) rotateY(${lerp(-50,-26,p)+Math.sin(t*.8)*5}deg) rotateX(10deg) scale(.72)">
+  <img src="${CARDS[i][0]}" style="position:absolute;left:150px;top:${60-30*q}px;width:300px;height:360px;object-fit:contain;transform:translateZ(${120*q}px);filter:drop-shadow(0 30px 30px rgba(0,0,0,.5))">
+  <div style="position:absolute;top:470px;left:0;right:0;font-size:82px;font-weight:900">${CARDS[i][1]}</div></div>`});
+ return `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1b1b21,#050507)"></div>${blobs}<div style="position:absolute;inset:0;perspective:1600px;transform-style:preserve-3d">${h}</div>
+  <div class="t" style="top:360px;font-size:96px;opacity:${ease((lt-.5)/.4)};transform:translateY(${(1-ease((lt-.5)/.4))*30}px)">باكج كامل</div>
+  <div class="t" style="top:490px;font-size:60px;color:#ffd5db;opacity:${ease((lt-.8)/.4)}">بطلب واحد · مطابق لسيارتك</div>`};
+// ---- S8 kinetic end
+const s8=lt=>{const k=lt>1.0;let s=`<rect width="1080" height="1920" fill="${K}"/>`+wall(lt*0.4,'#18181d')+`<rect width="1080" height="1920" fill="url(#vig)" opacity=".85"/>`;
+ s+=`<g opacity="${k?0.35:1}">`+txt('مش تحزير.',540,700,130,W,lt)+`</g>`+(k?`<rect x="${540-330*ease((lt-1)/0.3)}" y="652" width="${660*ease((lt-1)/0.3)}" height="16" rx="8" fill="${R}"/>`:'')
+  +txt('مطابقة.',540,900,190,R2,lt-1.1);
+ s+=`<g transform="translate(540 1130) scale(${back((lt-1.9)/0.45)})" opacity="${cl((lt-1.9)/0.2)}"><image href="logo_w.png" x="-300" y="-62" width="600" height="123"/></g>`;
+ if(lt>2.5){const p=ease((lt-2.5)/0.3);s+=`<g opacity="${p}" transform="translate(540 1340) scale(${0.85+0.15*back((lt-2.5)/0.35)})"><rect x="-380" y="-55" width="760" height="110" rx="55" fill="${R}"/><text y="20" text-anchor="middle" font-size="54" font-weight="900" fill="${W}">📲 حمّل تطبيق كارانتيم</text></g>`
+  +`<g opacity="${ease((lt-2.8)/0.4)}"><text x="540" y="1475" text-anchor="middle" font-size="42" font-weight="800" fill="${G}">قطع أصلية · توصيل لكل المحافظات</text><text x="540" y="1540" text-anchor="middle" font-size="42" font-weight="800" fill="${G}">واتساب 0785040907</text></g>`}
+ return SV(s)};
+const SC=[[5,s1],[4,s2],[4,s3],[5,s4],[6,s5],[7,s6],[5,s7],[6,s8]].map(([b,f])=>[b,(lt,t)=>f(lt,t)+grain(t)]);
+FX.run(SC,BPM,{tag:'div'});
+</script></body></html>
