@@ -1,0 +1,95 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#000">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// «منيو الشيف 🍽️» (fine-dining oil pour trend, CarAnteem version). One continuous "shot": sunset, station behind, dinner table,
+// our real oil cans on the table, the Totachi can lifts, tilts and pours into a glass. ~16.5s, 84 BPM.
+// BACKGROUND: set BG_PHOTO to a real station photo (1080x1920 crop, no competitor names/logos visible). Empty = drawn placeholder.
+const BG_PHOTO='';
+window.TOTAL=16.6;
+const sp=(a,b,t)=>cl((t-a)/(b-a));
+const DEF=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E4A7A"/><stop offset=".45" stop-color="#8F7FA8"/><stop offset=".75" stop-color="#F2A877"/><stop offset="1" stop-color="#FBD3A2"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4EFE8"/><stop offset="1" stop-color="#D9D2C8"/></linearGradient>
+<linearGradient id="oil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A4A08"/><stop offset=".45" stop-color="#D98E1E"/><stop offset=".6" stop-color="#F2B441"/><stop offset="1" stop-color="#9A560C"/></linearGradient>
+<linearGradient id="stream" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8650F"/><stop offset=".5" stop-color="#F7C25A"/><stop offset="1" stop-color="#B8650F"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF1C9" stop-opacity=".95"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient>
+<filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter><filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="sh"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-opacity=".35"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="SEED"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .07 0"/></filter>
+<clipPath id="bowlL"><path d="${bowl(0,0)}"/></clipPath><clipPath id="bowlR"><path d="${bowl(0,0)}"/></clipPath>
+<linearGradient id="vig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>`;
+function bowl(x,y){return `M${x-82} ${y} C${x-90} ${y+120},${x-45} ${y+185},${x} ${y+188} C${x+45} ${y+185},${x+90} ${y+120},${x+82} ${y} Z`}
+function backdrop(){if(BG_PHOTO)return `<image href="${BG_PHOTO}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>`;
+ let s=`<rect width="1080" height="1300" fill="url(#sky)"/><circle cx="250" cy="930" r="260" fill="url(#sun)"/>`;
+ [[200,420,260],[640,330,300],[880,560,220],[420,640,260]].forEach(c=>s+=`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="34" fill="#FFD9B8" opacity=".45" filter="url(#blur8)"/>`);
+ // generic service station (no names): roof slab, bays with warm light, pillars, red stripe
+ s+=`<rect x="-20" y="1100" width="1120" height="260" fill="#6E6A6A"/>`
+  +`<polygon points="-20,820 1100,740 1100,800 -20,880" fill="#26262B"/><polygon points="-20,880 1100,800 1100,812 -20,892" fill="${R}"/>`
+  +`<polygon points="-20,892 1100,812 1100,1110 -20,1110" fill="#3A3A40"/>`;
+ for(let i=0;i<5;i++){const x=20+i*215,y1=905-i*15,y2=1105;s+=`<polygon points="${x},${y1+18} ${x+180},${y1+5} ${x+180},${y2} ${x},${y2}" fill="#F6D9A0" opacity=".75"/><polygon points="${x},${y1+18} ${x+180},${y1+5} ${x+180},${y1+60} ${x},${y1+73}" fill="#1E1E22" opacity=".85"/>`;
+  for(let k=0;k<6;k++)s+=`<line x1="${x}" x2="${x+180}" y1="${y1+90+k*24}" y2="${y1+77+k*24}" stroke="#C9A66B" stroke-width="2" opacity=".35"/>`}
+ return s}
+function glass(x,y,fill,t){let s=`<g transform="translate(${x} ${y})">`;
+ if(fill>0){const top=188-150*fill;s+=`<g clip-path="url(#bowlL)"><rect x="-100" y="${top}" width="200" height="200" fill="url(#oil)" opacity=".93"/><ellipse cx="0" cy="${top}" rx="${78-Math.max(0,top-60)*0.25}" ry="7" fill="#F7C564" opacity=".9"/></g>`}
+ s+=`<path d="${bowl(0,0)}" fill="#fff" fill-opacity=".10" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>`
+  +`<path d="M-60 25 C-66 90,-45 140,-20 160" stroke="#fff" stroke-opacity=".6" stroke-width="7" fill="none" stroke-linecap="round"/>`
+  +`<ellipse cx="0" cy="0" rx="82" ry="10" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/>`
+  +`<rect x="-4" y="186" width="8" height="160" fill="#fff" opacity=".55"/><ellipse cx="0" cy="348" rx="70" ry="13" fill="#fff" opacity=".45" stroke="#fff" stroke-opacity=".8"/>`;
+ return s+'</g>'}
+function table(){let s=`<polygon points="-40,1260 1120,1260 1120,1920 -40,1920" fill="url(#cloth)"/><rect x="-40" y="1256" width="1160" height="8" fill="#fff" opacity=".7"/>`;
+ // plate + cutlery
+ s+=`<ellipse cx="540" cy="1660" rx="330" ry="105" fill="#000" opacity=".12" filter="url(#blur8)"/><ellipse cx="540" cy="1650" rx="320" ry="100" fill="#FBFAF7" stroke="#C9A24E" stroke-width="5"/><ellipse cx="540" cy="1650" rx="215" ry="64" fill="#F1EEE8"/>`
+  +`<g fill="#C9A24E"><rect x="150" y="1560" width="14" height="230" rx="7" transform="rotate(-6 157 1675)"/><rect x="128" y="1520" width="58" height="60" rx="10" transform="rotate(-6 157 1675)"/>`
+  +`<rect x="905" y="1550" width="16" height="250" rx="8" transform="rotate(5 913 1675)"/><ellipse cx="975" cy="1555" rx="34" ry="48" transform="rotate(5 975 1675)"/><rect x="970" y="1590" width="12" height="210" rx="6" transform="rotate(5 975 1675)"/></g>`;
+ // small plate in the middle + vase with flower
+ s+=`<ellipse cx="560" cy="1395" rx="150" ry="36" fill="#FBFAF7" stroke="#C9A24E" stroke-width="3"/>`
+  +`<path d="M255 1420 C220 1380,230 1320,270 1300 L290 1300 C330 1320,340 1380,305 1420 Z" fill="#FBFAF7" filter="url(#sh)"/><rect x="273" y="1200" width="6" height="105" fill="#4C7A3A"/>`;
+ for(let i=0;i<12;i++){const a=i*30*Math.PI/180;s+=`<ellipse cx="${276+Math.cos(a)*30}" cy="${1190+Math.sin(a)*30}" rx="26" ry="11" fill="#F26A1B" transform="rotate(${i*30} ${276+Math.cos(a)*30} ${1190+Math.sin(a)*30})"/>`}
+ return s+`<circle cx="276" cy="1190" r="16" fill="#7A3A0A"/>`}
+const BACK=[['o_shell.png',290,1272,150],['c_lm.png',560,1268,165],['o_kixx.png',805,1272,160]];
+const IM={'o_shell.png':[321,609],'c_lm.png':[363,464],'o_kixx.png':[582,900],'sf.png':[382,610],'o_tot.png':[628,900]};
+function prod(f,cx,bottom,w){const r=IM[f];const h=r[0]?w*r[1]/r[0]:w*1.6;return `<image href="${f}" x="${cx-w/2}" y="${bottom-h}" width="${w}" height="${h}" filter="url(#sh)"/>`}
+// hero can: Totachi 5W-30 (spout top-right on the PNG)
+const HW=230,HH=HW*900/628,SPX=(470-314)*HW/628,SPY=(40-450)*HW/628;
+function hero(t){const lift=eio(sp(1.9,3.0,t)),tilt=eio(sp(2.6,3.6,t))*(1-eio(sp(8.0,8.9,t))),back2=eio(sp(8.3,9.4,t));
+ const p=lift*(1-back2);const cx=lerp(930,630,p),cy=lerp(1275-HH/2,990,p);const th=-115*tilt;
+ const a=th*Math.PI/180,sx=cx+SPX*Math.cos(a)-SPY*Math.sin(a),sy=cy+SPX*Math.sin(a)+SPY*Math.cos(a);
+ return {svg:`<g transform="translate(${cx} ${cy}) rotate(${th})"><image href="o_tot.png" x="${-HW/2}" y="${-HH/2}" width="${HW}" height="${HH}" filter="url(#sh)"/></g>`,sx,sy,tilt}}
+const GX=430,GY=1088; // left glass bowl top
+function cap(lines,lt,y=360){let s='';lines.forEach((l,i)=>{const d=i*0.35;if(lt<d)return;const p=back((lt-d)/0.3);
+ s+=`<g transform="translate(540 ${y+i*112}) scale(${0.7+0.3*p})" opacity="${cl(p*1.4)}"><rect x="${-l[1]/2}" y="-62" width="${l[1]}" height="100" rx="20" fill="${l[2]||W}" filter="url(#sh)"/><text y="8" text-anchor="middle" font-size="${l[3]||58}" font-weight="900" fill="${l[4]||K}">${l[0]}</text></g>`});return s}
+window.frame=t=>{const z=1.6*(1+0.05*sp(0,10,t));let s=DEF.replace('SEED',1+Math.floor(t*30)%40);
+ s+=`<g transform="translate(540 1150) scale(${z}) translate(-560 -1250)"><g filter="url(#blur3)">`+backdrop()+`</g>`+table();
+ BACK.forEach(b=>s+=prod(...b));
+ // right glass already served (≈ 2/3 full) and left glass filling
+ const fillL=0.68*eio(sp(3.7,7.9,t));
+ const h=hero(t);
+ s+=glass(720,GY,0.62,t);
+ // stream from spout to the liquid surface while tilted
+ if(t>3.45&&t<8.25){const top=GY+188-150*fillL;const w=lerp(2,14,sp(3.45,3.8,t))*(1-sp(7.9,8.25,t));const wob=Math.sin(t*23)*3;
+  s+=`<path d="M${h.sx} ${h.sy} C${h.sx-6} ${h.sy+40},${GX+wob} ${(h.sy+top)/2},${GX+wob} ${top}" stroke="url(#stream)" stroke-width="${w}" fill="none" stroke-linecap="round"/>`
+   +`<path d="M${h.sx} ${h.sy} C${h.sx-6} ${h.sy+40},${GX+wob} ${(h.sy+top)/2},${GX+wob} ${top}" stroke="#FFF3C4" stroke-width="${w*0.25}" fill="none" opacity=".7"/>`
+   +`<ellipse cx="${GX}" cy="${top}" rx="${10+w}" ry="4" fill="#FFE39A" opacity=".8"/>`}
+ s+=glass(GX,GY,fillL,t)+h.svg+`</g>`;
+ s+=`<rect width="1080" height="1920" fill="url(#vig)"/>`;
+ // captions (all inside y 285-1635)
+ if(t<3.4)s+=cap([['طاولة لشخصين 🕯️',600],['والطلب؟ 🤔',380,R,58,W]],t-0.3);
+ else if(t<8.4)s+=cap([['الشيف بيقترح: 5W-30 👌',740],['صناعي بالكامل… مقدّم ساخن 🔥',860,K,50,W]],t-3.6);
+ else if(t<11.2)s+=cap([['بس الطبق الصح لسيارتك',760],['حسب كتالوجها… مش حسب الشيف 😏',940,R,50,W]],t-8.6);
+ // menu card
+ if(t>=11.2){const p=ease(sp(11.2,11.7,t));s+=`<rect width="1080" height="1920" fill="${K}" opacity="${0.55*p}"/>`;
+  const card=t<14.2;if(card){const lt=t-11.3;
+   s+=`<g opacity="${p}" transform="translate(540 ${lerp(1000,960,p)})"><rect x="-400" y="-560" width="800" height="1130" rx="26" fill="#FBF8F1" filter="url(#sh)"/><rect x="-370" y="-530" width="740" height="1070" rx="16" fill="none" stroke="#C9A24E" stroke-width="3"/>`
+    +`<text y="-430" text-anchor="middle" font-size="40" font-weight="700" fill="#8E8E96">منيو الشيف 👨‍🍳</text><text y="-345" text-anchor="middle" font-size="70" font-weight="900" fill="${K}">الطبق الرئيسي</text>`
+    +`<line x1="-200" x2="200" y1="-300" y2="-300" stroke="#C9A24E" stroke-width="3"/></g>`;
+   [['زيت أصلي 4 لتر','o_tot.png',-170],['فلتر زيت','o_ofilt.png',30],['فلتر هوا','o_afilt.png',230]].forEach((it,i)=>{const d=0.3+i*0.35;if(lt<d)return;const q=back((lt-d)/0.3);
+    s+=`<g transform="translate(540 ${960+it[2]}) scale(${0.8+0.2*q})" opacity="${cl(q*1.5)}"><image href="${it[1]}" x="140" y="-80" width="200" height="${it[1]=='o_tot.png'?190:150}" preserveAspectRatio="xMidYMid meet"/><text x="100" y="15" font-size="56" font-weight="800" fill="${K}">${it[0]}</text></g>`});
+   if(lt>1.5){const q=ease((lt-1.5)/0.25);s+=`<g transform="translate(540 1400) rotate(-5) scale(${lerp(1.6,1,q)})" opacity="${q}"><rect x="-330" y="-62" width="660" height="124" rx="14" fill="none" stroke="${R}" stroke-width="8"/><text y="20" text-anchor="middle" font-size="54" font-weight="900" fill="${R}">مطابق برقم الشاصي ✅</text></g>`}}
+  else{const lt=t-14.2,q=ease(lt/0.4);
+   s+=`<g opacity="${q}"><image href="logo_w.png" x="240" y="${720-20*q}" width="600" height="123"/>`
+    +`<text x="540" y="960" text-anchor="middle" font-size="58" font-weight="900" fill="${W}">اطلب الباكج من التطبيق 📲</text>`
+    +`<text x="540" y="1050" text-anchor="middle" font-size="44" font-weight="700" fill="${W}" opacity=".85">توصيل لـ 12 محافظة · دفع عند الاستلام</text>`
+    +`<text x="540" y="1480" text-anchor="middle" font-size="38" font-weight="700" fill="${W}" opacity=".75">* للعرض بس 😅 الزيت للماتور… مش إلك</text></g>`}}
+ document.getElementById('st').innerHTML=s};
+window.frame(0);
+</script></body></html>
