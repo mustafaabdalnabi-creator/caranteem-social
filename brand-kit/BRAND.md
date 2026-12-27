@@ -40,6 +40,14 @@ Rotate styles too: don't use the same style two posts in a row.
 - 05 3D Glass «إبهار بصري» – style_glass.html (HTML, not SVG): frosted-glass cards in CSS 3D over moving red/white light blobs, product PNG pops out of the glass, cards fan out at the end. Best for packages / product hero.
 - 06 Doodle Sketch «شرح أداة» – style_doodle.html: dotted paper, hand-drawn wobbly strokes that draw themselves, marker highlight, circles/arrows around app buttons. Best for how-to (ordering in the app, where to find the VIN...).
 
+## Video engines (added at Mustafa's request, 27/12)
+Main pipeline stays: page with frame(t) -> node render.js -> ffmpeg mux (fastest, all templates use it).
+Optional engines, install per session with `bash engines/setup.sh` (uses Playwright's Chromium, no downloads outside npm):
+- Remotion (React video): engines/remotion, edit src/index.jsx, render `node render.mjs out.mp4`. Use for data-driven/templated series.
+- HyperFrames (HeyGen, HTML -> MP4): engines/hyperframes; `npx hyperframes init NAME --example blank --resolution portrait --non-interactive --skip-skills`, then `npx hyperframes render -o out.mp4` (set PUPPETEER_EXECUTABLE_PATH to the Chromium path). Has `beats` (beat detection) and `audio` (where hits land) for syncing cuts to music.
+- FFmpeg: installed (cut, trim, mux, loudnorm, covers).
+- Whisper (voice -> Arabic captions) and yt-dlp (download reference reels): NOT available here, the cloud network blocks huggingface.co / openaipublic.azureedge.net (Whisper models) and YouTube/Instagram (yt-dlp). Need those domains allowed in claude.ai Settings > Capabilities. Downloaded reels are references only: never reuse other accounts' footage, audio or designs.
+
 ## Music
 Never reuse the previous reel's track. Generate a new one with python (numpy/scipy) by adapting one of
 music_house.py, music_detective.py, music_dark_cinematic.py, music_pop.py (change BPM, key, cut times, seed).
