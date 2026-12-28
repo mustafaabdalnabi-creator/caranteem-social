@@ -1,0 +1,98 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#F7F6F3">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// «كارانتيم 2026… بسكراب بوك 📒» (white, scrapbook-recap trend Dec 2026: pages flip one by one, one win per page). 96 BPM, 43 beats ≈ 27.5s
+// cuts at beats 0,5,10,15,20,25,32,37 · every cut = page flip (leaf turns from left to the spine on the right, Arabic album)
+// facts only from BRAND.md: 15,000+ customers, 30,000+ orders, 25,000+ cars in app garage, 12 governorates, COD, VIN matching, oil+filters every ~5 months
+window.DEF=`<defs>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="29"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .28  0 0 0 0 .25  0 0 0 .10 0"/></filter>
+<filter id="sticker" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="9" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="0" dy="8" stdDeviation="7" flood-opacity=".22" result="ws"/><feMerge><feMergeNode in="ws"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="sh"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-opacity=".18"/></filter>
+<filter id="shb"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-opacity=".22"/></filter>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="12"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+<filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter>
+<pattern id="stripe" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="${R}"/><rect width="12" height="24" fill="#E8435A"/></pattern>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.4" fill="#D9D5CC"/></pattern>
+<linearGradient id="leaf" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#F1EEE8"/><stop offset="1" stop-color="#D8D3CA"/></linearGradient>
+<clipPath id="ph"><rect x="-170" y="-210" width="340" height="360"/></clipPath>
+<clipPath id="scr"><rect x="-125" y="-258" width="250" height="516" rx="22"/></clipPath></defs>`;
+const PX=70,PY=200,PW=940,PH=1520,SPX=PX+PW; // album page, spine on the right
+function slap(cx,cy,rot,lt,inner,d=0){if(lt<d)return '';const p=back((lt-d)/0.35);return `<g transform="translate(${cx} ${cy}) rotate(${rot+(1-p)*10}) scale(${lerp(1.3,1,cl(p))})" opacity="${cl((lt-d)/0.08)}">${inner}</g>`}
+const tape=(x,y,r,w=150,f='url(#stripe)')=>`<rect x="${x-w/2}" y="${y-20}" width="${w}" height="40" fill="${f}" opacity=".9" transform="rotate(${r} ${x} ${y})"/>`;
+const ttape=(x,y,r,w=150)=>`<rect x="${x-w/2}" y="${y-20}" width="${w}" height="40" fill="#F1ECDD" opacity=".85" transform="rotate(${r} ${x} ${y})"/>`;
+function desk(){return `<rect width="1080" height="1920" fill="#ECE8E0"/><rect width="1080" height="1920" filter="url(#grain)"/>`}
+function page(n){let s=`<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="14" fill="#fff" filter="url(#shb)"/><rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="14" fill="url(#dots)" opacity=".7"/>`;
+ for(let i=0;i<17;i++){const y=PY+60+i*(PH-120)/16;s+=`<circle cx="${SPX-34}" cy="${y}" r="11" fill="#ECE8E0"/><path d="M${SPX-34} ${y} C ${SPX+4} ${y-22}, ${SPX+28} ${y-6}, ${SPX+20} ${y+10}" fill="none" stroke="#3A3A40" stroke-width="7" stroke-linecap="round"/>`}
+ if(n)s+=`<text x="${PX+70}" y="${PY+PH-50}" text-anchor="start" direction="ltr" font-size="34" font-weight="700" fill="#B5B0A6">${n} / 7</text>`;
+ return s}
+// page-turn leaf: previous page sweeps from the left edge to the spine during the first 0.42s of a scene
+function flip(lt){if(lt>=0.42)return '';const p=eio(lt/0.42),x=lerp(PX,SPX,p),curl=Math.sin(p*Math.PI)*70;
+ return `<rect x="${PX}" y="${PY}" width="${Math.max(0,x-PX)}" height="${PH}" fill="#000" opacity="${0.12*(1-p)}"/>`+
+  `<path d="M${x} ${PY-curl*.3} L${SPX} ${PY} L${SPX} ${PY+PH} L${x} ${PY+PH+curl*.3} Q ${x-curl} ${PY+PH/2} ${x} ${PY-curl*.3}Z" fill="url(#leaf)" filter="url(#sh)"/>`}
+const hand=(t,x,y,s,f=K,w=800,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${f}">${t}</text>`;
+function count(v,lt,d,dur=1.1){const p=ease((lt-d)/dur);return Math.round(v*p).toLocaleString('en-US')}
+function polaroid(inner,cap){return `<rect x="-200" y="-240" width="400" height="500" fill="#fff" filter="url(#sh)"/><rect x="-170" y="-210" width="340" height="360" fill="#F1EFEA"/><g clip-path="url(#ph)">${inner}</g>`+(cap?hand(cap,0,215,36,'#4A4A52',800):'')}
+const img=(f,x,y,w,h,flt='')=>`<image href="${f}" x="${x}" y="${y}" width="${w}" height="${h}" ${flt?`filter="url(#${flt})"`:''}/>`;
+const header=(lt,t='كارانتيم 2026 📒')=>slap(540,330,-2,lt,`<rect x="-230" y="-46" width="460" height="92" rx="46" fill="${K}"/>`+hand(t,0,16,44,W,900),0.3);
+function star(x,y,r,lt,d){if(lt<d)return '';const p=back((lt-d)/.3);let pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=(i%2?r*.45:r)*p;pts.push([x+rr*Math.cos(a),y+rr*Math.sin(a)])}return `<polygon points="${pts.map(q=>q.join(',')).join(' ')}" fill="${R}"/>`}
+function circ(cx,cy,rx,ry,lt,d){if(lt<d)return '';const L=2*Math.PI*Math.max(rx,ry)*1.1;return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${R}" stroke-width="9" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-ease((lt-d)/.4))}" transform="rotate(-6 ${cx} ${cy})" filter="url(#rough)"/>`}
+function under(x1,x2,y,lt,d){if(lt<d)return '';const L=Math.abs(x2-x1);return `<path d="M${x1} ${y} Q ${(x1+x2)/2} ${y+18} ${x2} ${y-6}" stroke="${R}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${L+40}" stroke-dashoffset="${(L+40)*(1-ease((lt-d)/.3))}"/>`}
+function stamp(x,y,t,lt,d,w=600){if(lt<d)return '';const p=ease((lt-d)/0.15);return `<g transform="translate(${x} ${y}) rotate(-8) scale(${lerp(1.8,1,p)})" opacity="${p*.95}" filter="url(#rough)"><rect x="${-w/2}" y="-72" width="${w}" height="144" rx="16" fill="none" stroke="${R}" stroke-width="10"/><text y="24" text-anchor="middle" font-size="66" font-weight="900" fill="${R}">${t}</text></g>`}
+const GOV=['عمّان','إربد','الزرقاء','البلقاء','مادبا','جرش','عجلون','المفرق','الكرك','الطفيلة','معان','العقبة'];
+const SC=[
+ // 0 · cover / hook
+ [5,(lt,t)=>desk()+page(0)
+   +slap(540,560,-3,lt,`<text y="60" text-anchor="middle" direction="ltr" font-size="250" font-weight="900" fill="${K}">2026</text>`+tape(-250,-120,-14,170)+tape(260,90,12,150))
+   +slap(540,800,2,lt,hand('سنة كاملة… بسكراب بوك 📒',0,0,58,K,900),0.35)
+   +under(290,790,830,lt,0.75)
+   +slap(330,1210,-8,lt,img('o_tot.png',-110,-158,220,316,'sticker'),0.6)
+   +slap(760,1190,9,lt,img('c_ate.png',-140,-140,280,280,'sticker'),0.8)
+   +slap(560,1440,-4,lt,img('c_denso2.png',-120,-103,240,206,'sticker'),1.0)
+   +star(220,960,40,lt,1.2)+star(870,980,30,lt,1.35)
+   +slap(540,1590,0,lt,`<rect x="-200" y="-44" width="400" height="88" rx="44" fill="${R}"/>`+hand('قلّب معنا 👈',0,15,44,W,900),1.6)],
+ // 1 · 15,000+ customers
+ [5,lt=>desk()+page(1)+header(lt)
+   +slap(560,760,-5,lt,polaroid(img('o_valv.png',-150,-195,160,336)+img('o_ofilt.png',-10,-60,160,121)+img('o_afilt.png',10,50,150,111),'زيت + فلتر زيت + فلتر هوا')+tape(0,-240,4,160),0.1)
+   +(lt>0.5?`<text x="540" y="1250" text-anchor="middle" direction="ltr" font-size="170" font-weight="900" fill="${K}">${count(15000,lt,0.5)}+</text>`:'')
+   +slap(540,1380,0,lt,hand('زبون وثقوا فينا 🤍',0,0,70,K,900),1.3)+under(330,750,1410,lt,1.55)
+   +flip(lt)],
+ // 2 · 30,000+ orders
+ [5,lt=>desk()+page(2)+header(lt)
+   +slap(520,760,4,lt,polaroid(img('o_shell.png',-150,-190,170,322)+img('c_textar.png',-5,-20,180,138),'طلب… ووصل')+tape(0,-240,-5,160),0.1)
+   +(lt>0.5?`<text x="540" y="1250" text-anchor="middle" direction="ltr" font-size="170" font-weight="900" fill="${R}">${count(30000,lt,0.5)}+</text>`:'')
+   +slap(540,1380,0,lt,hand('طلب وصل لباب البيت 📦',0,0,70,K,900),1.3)+under(290,790,1410,lt,1.55)
+   +flip(lt)],
+ // 3 · 25,000+ cars in the app garage (real app screen: «حفظ في الكراج»)
+ [5,lt=>desk()+page(3)+header(lt)
+   +slap(540,770,-3,lt,`<rect x="-150" y="-285" width="300" height="570" rx="40" fill="${K}" filter="url(#sh)"/><g clip-path="url(#scr)">${img('car.jpg',-125,-258,250,516)}</g>`+ttape(0,-285,3,170)+circ(63,228,66,28,lt,1.0),0.1)
+   +(lt>0.5?`<text x="540" y="1270" text-anchor="middle" direction="ltr" font-size="170" font-weight="900" fill="${K}">${count(25000,lt,0.5)}+</text>`:'')
+   +slap(540,1400,0,lt,hand('سيارة محفوظة بكراج التطبيق',0,0,56,K,900),1.3)
+   +flip(lt)],
+ // 4 · 12 governorates + COD
+ [5,lt=>{let s=desk()+page(4)+header(lt)+slap(540,520,-2,lt,`<text y="40" text-anchor="middle" font-size="120" font-weight="900" fill="${K}"><tspan direction="ltr">12</tspan> محافظة 📍</text>`,0.1);
+   GOV.forEach((g,i)=>{const c=i%3,r=Math.floor(i/3),x=760-c*220,y=740+r*150;s+=slap(x,y,(rnd(i+3)-.5)*10,lt,`<rect x="-95" y="-48" width="190" height="96" rx="12" fill="${i==0?R:'#fff'}" stroke="${i==0?R:K}" stroke-width="4" filter="url(#sh)"/>`+hand(g,0,14,40,i==0?W:K,800),0.35+i*0.07)});
+   return s+slap(540,1420,2,lt,`<rect x="-330" y="-60" width="660" height="120" rx="20" fill="${K}"/>`+hand('💵 والدفع عند الاستلام',0,20,54,W,900),1.4)+flip(lt)}],
+ // 5 · 3 things we said all year (sticky notes)
+ [7,lt=>desk()+page(5)+header(lt)
+   +slap(540,500,0,lt,hand('3 إشيات حكيناها هالسنة ✍️',0,0,58,K,900),0.1)+under(280,800,530,lt,0.4)
+   +slap(560,760,-4,lt,`<rect x="-360" y="-105" width="720" height="210" fill="#fff" stroke="#E4E0D6" stroke-width="3" filter="url(#sh)"/>`+tape(0,-105,-3,140)+hand('حرف W بالعيار = Winter ❄️',0,-5,52,K,900)+hand('مش Weight',0,65,42,R,800),0.6)
+   +slap(520,1060,3,lt,`<rect x="-360" y="-105" width="720" height="210" fill="${R}" filter="url(#sh)"/>`+ttape(0,-105,4,140)+hand('الزيت والفلاتر مع بعض',0,-5,52,W,900)+hand('كل 5 أشهر تقريباً 🛢️',0,65,42,W,800),1.7)
+   +slap(560,1360,-2,lt,`<rect x="-360" y="-105" width="720" height="210" fill="#fff" stroke="#E4E0D6" stroke-width="3" filter="url(#sh)"/>`+tape(0,-105,3,140)+hand('فحمات بتصفّر؟ افحصها 🛑',0,-5,52,K,900)+hand('لا تستنى الصوت يكبر',0,65,42,R,800),2.8)
+   +flip(lt)],
+ // 6 · the rule that doesn't change: VIN
+ [5,lt=>{let s=desk()+page(6)+header(lt)+slap(540,560,0,lt,hand('وقاعدة ما بتتغيّر:',0,0,74,K,900),0.1);
+   const V='KMHD841CBHU123456'.split('');for(let i=0;i<17;i++){const x=172+i*46,on=lt>0.55+i*0.04;
+    s+=`<rect x="${x-19}" y="790" width="42" height="80" rx="6" fill="${on?K:'#fff'}" stroke="${K}" stroke-width="3"/>`+(on?`<text x="${x}" y="843" text-anchor="middle" direction="ltr" font-size="36" font-weight="800" fill="${W}">${V[i]}</text>`:'')}
+   return s+hand('رقم شاصي توضيحي',540,925,32,G,700)
+    +slap(340,1180,-6,lt,img('o_kixx.png',-90,-139,180,278,'sticker'),0.9)+slap(740,1180,7,lt,img('c_ak.png',-140,-96,280,192,'sticker'),1.05)
+    +stamp(540,1440,'مطابق برقم الشاصي',lt,1.6,640)+flip(lt)}],
+ // 7 · end card
+ [6,lt=>desk()+page(7)
+   +slap(540,560,-2,lt,hand('شكراً إلكم 🤍',0,0,120,K,900),0.1)
+   +slap(540,730,2,lt,`<rect x="-310" y="-58" width="620" height="116" rx="18" fill="${R}"/>`+hand('2027… بنكمّل مع بعض',0,20,58,W,900),0.5)
+   +slap(540,990,0,lt,img('logo_w.png',-260,-53,520,106,'blk'),0.9)
+   +slap(540,1240,0,lt,hand('شو بدك نحكي عنه بـ 2027؟',0,0,58,K,900)+hand('اكتبلنا بالتعليقات 👇',0,80,50,R,800),1.4)
+   +slap(540,1500,0,lt,hand('📲 caranteem.com  ·  💬 0785040907',0,0,40,'#4A4A52',700),1.9)
+   +flip(lt)]];
+FX.run(SC,96,{flash:false});
+</script></body></html>
