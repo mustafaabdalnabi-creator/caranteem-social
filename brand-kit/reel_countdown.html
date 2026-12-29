@@ -1,0 +1,59 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#C8102E">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// «عدّ تنازلي لـ 2027 ⏳» (red, NYE countdown format, kinetic style 01): 3-2-1 checks before New Year's Eve drive, confetti at 0. 116 BPM.
+const WALL=['زيت','فحمات البريك','بواجي','فلاتر','مطابق','رقم الشاصي','2027','توصيل','دفع عند الاستلام','12 محافظة'];
+window.DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-opacity=".35"/></filter><filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter></defs>`;
+function wall(lt,col){let s='';for(let r=0;r<16;r++){const y=150+r*120,dir=r%2?1:-1,off=((lt*90*dir)+r*173)%600;let row='';
+ for(let k=0;k<12;k++)row+=WALL[(r*3+k)%WALL.length]+'   ·   ';
+ s+=`<text x="${-300+off}" y="${y}" text-anchor="end" direction="rtl" font-size="78" font-weight="900" fill="${col}">${row}</text>`}return s}
+function slam(word,lt,fg,size=520,y=1000){const p=ease(lt/0.22);const sc=lerp(2.8,1,p);return `<g transform="translate(540 ${y}) scale(${sc}) rotate(${(1-p)*-8})" opacity="${cl(lt/0.08)}"><text y="${size*0.35}" text-anchor="middle" direction="ltr" font-size="${size}" font-weight="900" fill="${fg}">${word}</text></g>`}
+function img(h,cx,cy,w,hh,lt,d=0,rot=0){const p=back((lt-d)/0.35);if(lt<d)return '';const fl=Math.sin((lt-d)*2.2)*8;
+ return `<g transform="translate(${cx} ${cy+fl}) rotate(${rot*(1-p)+rot*0.15}) scale(${p})" filter="url(#sh)"><image href="${h}" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}"/></g>`}
+function pill(l,cx,cy,bg,fg,lt,size=52){if(lt<0)return '';const p=back(lt/0.3),w=l.length*size*0.56+90;
+ return `<g transform="translate(${cx} ${cy}) scale(${p})"><rect x="${-w/2}" y="${-size*0.95}" width="${w}" height="${size*1.9}" rx="${size*0.95}" fill="${bg}"/><text y="${size*0.33}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="800" fill="${fg}">${l}</text></g>`}
+// small corner counter shown during the 3 checks
+function badge(n,lt,bg,fg){return `<g transform="translate(540 390)"><circle r="92" fill="${bg}"/><text y="44" text-anchor="middle" font-size="130" font-weight="900" fill="${fg}">${n}</text></g>`}
+function confetti(lt,n=90){let s='';for(let i=0;i<n;i++){const a=rnd(i)*Math.PI*2,v=600+rnd(i+7)*900,tt=lt,x=540+Math.cos(a)*v*tt,y=960+Math.sin(a)*v*tt*0.8+520*tt*tt,
+ c=[W,K,'#FFD9DF',R2][i%4],r=rnd(i+3)*360+tt*400;if(y>1980)continue;
+ s+=`<rect x="${x}" y="${y}" width="${16+rnd(i+1)*14}" height="${30+rnd(i+2)*18}" fill="${c}" transform="rotate(${r} ${x} ${y})" opacity="${cl(1.6-tt*0.5)}"/>`}return s}
+function stamp(l,cx,cy,lt,col=R){if(lt<0)return '';const p=ease(lt/0.18),sc=lerp(2.2,1,p);
+ return `<g transform="translate(${cx} ${cy}) rotate(-7) scale(${sc})" opacity="${cl(lt/0.1)}"><rect x="-380" y="-70" width="760" height="140" rx="22" fill="none" stroke="${col}" stroke-width="12"/><text y="26" text-anchor="middle" direction="rtl" font-size="70" font-weight="900" fill="${col}">${l}</text></g>`}
+const SC=[
+ // 1 hook (8 beats)
+ [8,lt=>`<rect width="1080" height="1920" fill="${R}"/>`+wall(lt,'#B00E28')+`<rect x="70" y="700" width="940" height="560" rx="44" fill="${R}" opacity=".93"/>`
+   +txt('بكرا سهرة راس السنة 🎆',540,820,76,W,lt-0.05,800)+txt('إنت جاهز…',540,990,120,W,lt-0.7)+txt('وسيارتك؟',540,1160,150,K,lt-1.6)],
+ // 2 «3»
+ [2,lt=>`<rect width="1080" height="1920" fill="${W}"/>`+slam('3',lt,R)+txt('3 إشيات قبل المشوار',540,1500,68,K,lt-0.25,800)],
+ // 3 check: oil
+ [6,lt=>`<rect width="1080" height="1920" fill="${W}"/>`+badge('3',lt,R,W)+txt('الزيت',540,640,150,K,lt)
+   +img('sf.png',540,1060,382*0.72,610*0.72,lt,0.25,-6)
+   +pill('افحصه على أرض مستوية',540,1400,K,W,lt-0.9,50)+pill('مستواه بين الخطّين؟',540,1540,R,W,lt-1.4,50)],
+ // 4 «2»
+ [2,lt=>`<rect width="1080" height="1920" fill="${R}"/>`+slam('2',lt,W)],
+ // 5 check: brake pads
+ [6,lt=>`<rect width="1080" height="1920" fill="${R}"/>`+badge('2',lt,W,R)+txt('فحمات البريك',540,640,130,W,lt)
+   +img('c_ate.png',400,1010,758*0.42,761*0.42,lt,0.25,8)+img('c_textar.png',700,1040,413*0.72,316*0.72,lt,0.45,-8)
+   +pill('بتصفّر لما تدعس؟',540,1400,W,R,lt-0.9,54)+pill('لا تأجّلها للسنة الجاية 😅',540,1540,K,W,lt-1.4,50)],
+ // 6 «1»
+ [2,lt=>`<rect width="1080" height="1920" fill="${K}"/>`+slam('1',lt,R)],
+ // 7 check: plugs
+ [6,lt=>`<rect width="1080" height="1920" fill="${K}"/>`+badge('1',lt,R,W)+txt('البواجي',540,640,150,W,lt)
+   +img('c_denso2.png',390,1020,900*0.36,772*0.36,lt,0.25,-8)+img('c_mobis.png',700,1030,870*0.36,825*0.36,lt,0.45,8)
+   +pill('الدنيا برد بالليل…',540,1400,W,K,lt-0.9,52)+pill('تشغيل صعب؟ افحصها',540,1540,R,W,lt-1.4,52)],
+ // 8 «0» -> 2027 confetti
+ [4,lt=>`<rect width="1080" height="1920" fill="${R}"/>`+(lt<0.45?slam('0',lt,W):`<g transform="translate(540 1040) scale(${back((lt-0.45)/0.35)})"><text y="90" text-anchor="middle" direction="ltr" font-size="300" font-weight="900" fill="${W}">2027</text></g>`
+   +txt('أهلاً',540,700,120,K,lt-0.6))+(lt>0.4?confetti(lt-0.4):'')],
+ // 9 package
+ [6,lt=>`<rect width="1080" height="1920" fill="${W}"/>`+txt('وإذا سيارتك بدها غيار؟',540,560,74,K,lt,800)
+   +img('c_lm.png',540,950,363*0.95,464*0.95,lt,0.2)+img('o_ofilt.png',250,1110,571*0.42,432*0.42,lt,0.45,-10)+img('o_afilt.png',830,1110,482*0.48,357*0.48,lt,0.6,10)
+   +txt('زيت + فلتر زيت + فلتر هوا',540,1360,66,K,lt-0.8,800)+stamp('مطابق برقم الشاصي',540,1520,lt-1.6)],
+ // 10 delivery
+ [4,lt=>`<rect width="1080" height="1920" fill="${K}"/>`+wall(lt*0.6,'#1c1c22')+`<rect x="90" y="760" width="900" height="420" rx="40" fill="${K}" opacity=".9"/>`
+   +txt('توصيل لـ 12 محافظة',540,900,86,W,lt)+txt('دفع عند الاستلام',540,1060,86,R2,lt-0.5)],
+ // 11 end card
+ [6,lt=>`<rect width="1080" height="1920" fill="${R}"/>`+confetti(lt*0.35+0.7,50)+`<g transform="translate(540 760) scale(${back(lt/0.4)})"><image href="logo_w.png" x="-330" y="-68" width="660" height="135"/></g>`
+   +txt('سنة جديدة… بسيارة جاهزة 🎆',540,1000,70,W,lt-0.4,800)+pill('إنت بتفحص شو قبل أي مشوار؟ 👇',540,1220,K,W,lt-1.0,48)
+   +txt('حمّل التطبيق · واتساب 0785040907',540,1430,46,W,lt-1.5,700)]];
+FX.run(SC,116);
+</script></body></html>
