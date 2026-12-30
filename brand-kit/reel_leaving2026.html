@@ -1,0 +1,73 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#0B0B0E">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// «تاركينها بـ 2026 🗑️ / ماخدينها معنا لـ 2027 ✅» (black, "things I'm leaving in 2026" year-end trend). 102 BPM.
+// 4 habits drop into a «2026» bin with a red stamp, then the bin flips to 2027 and 4 CarAnteem facts rise out.
+window.DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-opacity=".55"/></filter>
+<radialGradient id="glow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2a0a10"/><stop offset="1" stop-color="#0B0B0E"/></radialGradient></defs>`;
+const BG=lt=>{let s=`<rect width="1080" height="1920" fill="url(#glow)"/>`;
+ for(let i=0;i<46;i++){const x=rnd(i)*1080,y=((rnd(i+50)*1920)+lt*(30+rnd(i+9)*50))%1920,r=1.5+rnd(i+3)*3;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.08+rnd(i+5)*0.18}"/>`}return s};
+function img(h,cx,cy,w,hh,lt,d=0,rot=0){const p=back((lt-d)/0.35);if(lt<d)return '';const fl=Math.sin((lt-d)*2.2)*8;
+ return `<g transform="translate(${cx} ${cy+fl}) rotate(${rot}) scale(${p})" filter="url(#sh)"><image href="${h}" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}"/></g>`}
+function pill(l,cx,cy,bg,fg,lt,size=52){if(lt<0)return '';const p=back(lt/0.3),w=l.length*size*0.56+90;
+ return `<g transform="translate(${cx} ${cy}) scale(${p})"><rect x="${-w/2}" y="${-size*0.95}" width="${w}" height="${size*1.9}" rx="${size*0.95}" fill="${bg}"/><text y="${size*0.33}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="800" fill="${fg}">${l}</text></g>`}
+function stamp(l,cx,cy,lt,col=R,w=620){if(lt<0)return '';const p=ease(lt/0.16),sc=lerp(2.2,1,p);
+ return `<g transform="translate(${cx} ${cy}) rotate(-7) scale(${sc})" opacity="${cl(lt/0.1)}"><rect x="${-w/2}" y="-64" width="${w}" height="128" rx="22" fill="none" stroke="${col}" stroke-width="11"/><text y="24" text-anchor="middle" direction="rtl" font-size="64" font-weight="900" fill="${col}">${l}</text></g>`}
+// the bin (y top of lid ~1330). year label + lid that opens when a card drops
+function bin(year,lt,open=0,col='#1d1d23',lab=W){const lid=open*-28;
+ return `<g transform="translate(540 1460)">
+ <path d="M-170 -100 L170 -100 L140 170 L-140 170 Z" fill="${col}" stroke="#2c2c34" stroke-width="6"/>
+ ${[-90,-30,30,90].map(x=>`<line x1="${x}" y1="-70" x2="${x*0.85}" y2="140" stroke="#000" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>`).join('')}
+ <text y="58" text-anchor="middle" direction="ltr" font-size="112" font-weight="900" fill="${lab}">${year}</text>
+ <g transform="translate(-190 -112) rotate(${lid})"><rect x="0" y="-26" width="380" height="34" rx="12" fill="${col}" stroke="#2c2c34" stroke-width="6"/><rect x="150" y="-52" width="80" height="30" rx="10" fill="${col}" stroke="#2c2c34" stroke-width="6"/></g></g>`}
+function counter(k,lt,bg=R){return pill(k+' من 4',540,420,bg,W,lt,44)}
+// a habit card that appears, gets stamped, then drops into the bin
+function leave(k,big,sub,lt){const drop=cl((lt-1.65)/0.45),e=drop*drop;const y=lerp(870,1420,e),sc=lerp(1,0.12,e),rot=lerp(0,-24,e);
+ let s=BG(lt)+txt('تاركينها بـ 2026 🗑️',540,330,58,G,0.5,800)+counter(k,lt);
+ const ap=back(lt/0.3);
+ s+=`<g transform="translate(540 ${y}) rotate(${rot}) scale(${sc*ap})" opacity="${1-cl((drop-0.85)/0.15)}">
+  <rect x="-430" y="-250" width="860" height="500" rx="40" fill="#18181d" stroke="#2c2c34" stroke-width="4"/>
+  <text y="${sub?-70:30}" text-anchor="middle" direction="rtl" font-size="${big.length>18?72:big.length>14?84:100}" font-weight="900" fill="${W}">${big}</text>
+  ${sub?`<text y="20" text-anchor="middle" direction="rtl" font-size="54" font-weight="700" fill="${G}">${sub}</text>`:''}
+  ${lt>0.95?`<g transform="translate(0 160)">${stamp('تاركينها ❌',0,0,lt-0.95,R,470).replace('translate(0 0)','')}</g>`:''}</g>`;
+ return s+bin('2026',lt,drop>0&&drop<1?Math.sin(drop*Math.PI):0)}
+function take(k,lt,body){return BG(lt)+txt('ماخدينها معنا لـ 2027 ✅',540,330,58,R2,0.5,800)+counter(k,lt,W).replace(`fill="${W}">`,`fill="${K}">`)+body}
+function confetti(lt,n=80){let s='';for(let i=0;i<n;i++){const a=rnd(i)*Math.PI*2,v=500+rnd(i+7)*900,x=540+Math.cos(a)*v*lt,y=1000+Math.sin(a)*v*lt*0.8+520*lt*lt,
+ c=[W,R2,'#FFD9DF',G][i%4],r=rnd(i+3)*360+lt*400;if(y>1980)continue;
+ s+=`<rect x="${x}" y="${y}" width="${14+rnd(i+1)*12}" height="${26+rnd(i+2)*16}" fill="${c}" transform="rotate(${r} ${x} ${y})" opacity="${cl(1.6-lt*0.5)}"/>`}return s}
+function vin(lt){let s='';const n=17,w=46,g=6,x0=540-(n*w+(n-1)*g)/2;for(let i=0;i<n;i++){const on=lt>0.3+i*0.05;
+ s+=`<rect x="${x0+i*(w+g)}" y="900" width="${w}" height="70" rx="8" fill="${on?R:'#1d1d23'}" stroke="#2c2c34" stroke-width="3"/>`+(on?`<circle cx="${x0+i*(w+g)+w/2}" cy="935" r="7" fill="${W}"/>`:'')}return s}
+const SC=[
+ // 1 hook (6)
+ [6,lt=>BG(lt)+txt('آخر يوم بـ 2026…',540,620,74,G,lt,800)+txt('أشياء تاركينها',540,830,118,W,lt-0.35)+txt('بـ 2026 🗑️',540,990,130,R2,lt-0.75)
+   +bin('2026',lt,lt>1.6?Math.sin(cl((lt-1.6)/0.6)*Math.PI)*0.6:0)],
+ // 2-5 habits (4 each)
+ [4,lt=>leave(1,'تحزير عيار الزيت','«حط 5W-30… كله واحد»',lt)],
+ [4,lt=>leave(2,'زيت جديد… بفلتر قديم','«الفلتر لسا منيح»',lt)],
+ [4,lt=>leave(3,'تستنى الفحمات تصفّر','«لسا بتمشي…»',lt)],
+ [4,lt=>leave(4,'تلف عالمحلات عشان قطعة','«جرّبها، إذا ما ركبت رجّعها»',lt)],
+ // 6 flip bin 2026 -> 2027 (3)
+ [3,lt=>{const d=ease(lt/0.45);const p=back((lt-0.3)/0.4);
+   return BG(lt)+`<g transform="translate(0 ${d*700})" opacity="${1-d}">${bin('2026',lt,0)}</g>`
+   +(lt>0.3?`<g transform="translate(540 980) scale(${p})"><text y="110" text-anchor="middle" direction="ltr" font-size="330" font-weight="900" fill="${R2}">2027</text></g>`:'')
+   +(lt>0.3?confetti(lt-0.3):'')+txt('وماخدين معنا ✅',540,1330,90,W,lt-0.8)}],
+ // 7 VIN (4)
+ [4,lt=>take(1,lt,txt('ولا قطعة بالتحزير',540,680,92,W,lt)+vin(lt)+txt('17 خانة',540,1060,52,G,lt-0.6,700)
+   +stamp('مطابق برقم الشاصي',540,1300,lt-1.3,R,700)+txt('قبل الشحن',540,1500,64,W,lt-1.7,800))],
+ // 8 package (5)
+ [5,lt=>take(2,lt,txt('الباكج كامل',540,620,110,W,lt)
+   +img('o_kixx.png',540,960,582*0.5,900*0.5,lt,0.2)+img('o_ofilt.png',250,1110,571*0.42,432*0.42,lt,0.45,-8)+img('o_afilt.png',830,1110,482*0.48,357*0.48,lt,0.6,8)
+   +txt('زيت + فلتر زيت + فلتر هوا',540,1370,66,W,lt-0.9,800)+pill('مع بعض كل 5 أشهر تقريباً',540,1520,R,W,lt-1.5,50))],
+ // 9 brake pads (4)
+ [4,lt=>take(3,lt,txt('فحمات البريك',540,640,110,W,lt)+txt('بنفحصها قبل ما تصفّر',540,780,62,G,lt-0.3,800)
+   +img('c_ak.png',380,1060,751*0.42,514*0.42,lt,0.35,-8)+img('c_textar.png',720,1070,413*0.66,316*0.66,lt,0.5,8)
+   +stamp('مطابقة برقم الشاصي',540,1430,lt-1.3,R,660))],
+ // 10 delivery (4)
+ [4,lt=>take(4,lt,txt('بدون ما تلف 🚚',540,760,96,W,lt)+pill('توصيل لـ 12 محافظة',540,1000,W,K,lt-0.4,64)+pill('دفع عند الاستلام',540,1200,R,W,lt-0.8,64)
+   +txt('اطلب من التطبيق أو واتساب',540,1420,56,G,lt-1.3,700))],
+ // 11 end card (6)
+ [6,lt=>BG(lt)+confetti(lt*0.35+0.7,50)+`<g transform="translate(540 700) scale(${back(lt/0.4)})"><image href="logo_w.png" x="-330" y="-67" width="660" height="135"/></g>`
+   +txt('كل عام وإنتو وسياراتكم بخير 🎆',540,940,64,W,lt-0.4,800)+txt('أهلاً 2027',540,1100,120,R2,lt-0.8)
+   +pill('إنت شو تارك بـ 2026؟ 👇',540,1300,W,K,lt-1.3,50)+txt('حمّل التطبيق · واتساب 0785040907',540,1500,46,W,lt-1.8,700)]];
+FX.run(SC,102);
+</script></body></html>
