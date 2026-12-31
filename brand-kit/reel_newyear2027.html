@@ -1,0 +1,49 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#F7F6F3">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// «كل عام وإنتو بخير 2027 🎆» (white, midnight NYE greeting): a car odometer rolls 2026 -> 2027, confetti, thanks, end card. 96 BPM.
+window.DEF=`<defs><filter id="sh"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-opacity=".18"/></filter>
+<filter id="blk"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3 0"/></filter>
+<clipPath id="odo"><rect x="250" y="1150" width="580" height="190" rx="22"/></clipPath>
+<radialGradient id="dial" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a1a20"/><stop offset="1" stop-color="#0B0B0E"/></radialGradient></defs>`;
+const BG=()=>`<rect width="1080" height="1920" fill="${P}"/>`;
+// dashboard gauge: dial centred (540,1020), needle angle from km/h value, odometer with rolling last digit
+function gauge(v,roll,glow=0){const cx=540,cy=1020,r=400;let s=`<g filter="url(#sh)"><circle cx="${cx}" cy="${cy}" r="${r+26}" fill="#dcdbd6"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#dial)"/></g>`;
+ for(let i=0;i<=24;i++){const a=(-225+i*(270/24))*Math.PI/180,big=i%4==0,r1=r-20,r2=r-(big?80:50),hot=i>=20;
+  s+=`<line x1="${cx+Math.cos(a)*r1}" y1="${cy+Math.sin(a)*r1}" x2="${cx+Math.cos(a)*r2}" y2="${cy+Math.sin(a)*r2}" stroke="${hot?R2:W}" stroke-width="${big?10:5}" stroke-linecap="round"/>`;
+  if(big)s+=`<text x="${cx+Math.cos(a)*(r-130)}" y="${cy+Math.sin(a)*(r-130)+18}" text-anchor="middle" direction="ltr" font-size="50" font-weight="800" fill="${hot?R2:W}">${i*10}</text>`}
+ const a=(-225+cl(v)*270)*Math.PI/180;
+ s+=`<line x1="${cx-Math.cos(a)*40}" y1="${cy-Math.sin(a)*40}" x2="${cx+Math.cos(a)*(r-60)}" y2="${cy+Math.sin(a)*(r-60)}" stroke="${R2}" stroke-width="14" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="34" fill="${R}"/><circle cx="${cx}" cy="${cy}" r="14" fill="${K}"/>`;
+ // odometer
+ s+=`<rect x="240" y="1140" width="600" height="210" rx="28" fill="#000" stroke="${glow>0?R2:'#2c2c34'}" stroke-width="${6+glow*8}"/>`;
+ const digs=['2','0','2'],w=145;let o='';
+ for(let k=0;k<3;k++)o+=`<rect x="${255+k*(w+0)}" y="1155" width="${w-12}" height="180" rx="14" fill="#16161b"/><text x="${255+k*w+(w-12)/2}" y="1300" text-anchor="middle" direction="ltr" font-size="150" font-weight="900" fill="${W}">${digs[k]}</text>`;
+ const x4=255+3*w,e=eio(roll);o+=`<rect x="${x4}" y="1155" width="${w-12}" height="180" rx="14" fill="${glow>0?R:'#16161b'}"/>`;
+ for(const [d,off] of [['6',0],['7',1]])o+=`<text x="${x4+(w-12)/2}" y="${1300+(off-e)*200}" text-anchor="middle" direction="ltr" font-size="150" font-weight="900" fill="${W}">${d}</text>`;
+ s+=`<g clip-path="url(#odo)">${o}</g>`;return s}
+function confetti(lt,n=110,cy=1020){let s='';for(let i=0;i<n;i++){const a=rnd(i)*Math.PI*2,v=500+rnd(i+7)*1000,x=540+Math.cos(a)*v*lt,y=cy+Math.sin(a)*v*lt*0.8+560*lt*lt,
+ c=[R,R2,K,'#FFD9DF',G][i%5],r=rnd(i+3)*360+lt*420;if(y>1980)continue;
+ s+=`<rect x="${x}" y="${y}" width="${14+rnd(i+1)*12}" height="${26+rnd(i+2)*16}" fill="${c}" transform="rotate(${r} ${x} ${y})" opacity="${cl(1.7-lt*0.45)}"/>`}return s}
+function fireworks(lt,seed=0){let s='';for(let f=0;f<3;f++){const t0=f*0.55,l=lt-t0;if(l<0||l>1.6)continue;const cx=[300,780,540][f],cy=[520,560,430][f],c=[R,R2,K][f];
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2,d=ease(l/0.9)*170;s+=`<circle cx="${cx+Math.cos(a)*d}" cy="${cy+Math.sin(a)*d+l*l*60}" r="${9*(1-l/1.6)}" fill="${c}" opacity="${cl(1.6-l)}"/>`}}return s}
+function pill(l,cx,cy,bg,fg,lt,size=52){if(lt<0)return '';const p=back(lt/0.3),w=l.length*size*0.56+90;
+ return `<g transform="translate(${cx} ${cy}) scale(${p})"><rect x="${-w/2}" y="${-size*0.95}" width="${w}" height="${size*1.9}" rx="${size*0.95}" fill="${bg}"/><text y="${size*0.33}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="800" fill="${fg}">${l}</text></g>`}
+const SC=[
+ // 1 last seconds (6)
+ [6,lt=>BG()+txt('آخر ثواني بـ 2026…',540,400,84,K,lt,900)+txt('⏳',540,500,60,K,lt-0.3)+gauge(0.15+lt/3.75*0.6+Math.sin(lt*9)*0.01,0)+pill('العدّاد قرّب يلف… 🚗',540,1560,K,W,lt-1.2,50)],
+ // 2 roll to 2027 (6)
+ [6,lt=>{const roll=cl((lt-0.2)/0.5),g=lt>0.7?1:0;let s=BG()+gauge(0.78+Math.sin(lt*7)*0.02,roll,g);
+   if(lt>0.7)s+=fireworks(lt-0.7)+confetti(lt-0.7);
+   s+=txt('أهلاً',540,400,110,K,lt-0.8)+txt('2027',540,1620,150,R,lt-1.1);return s}],
+ // 3 greeting (6)
+ [6,lt=>BG()+confetti(lt*0.4+0.9,70)+fireworks(lt*0.8,1)+txt('كل عام',540,860,170,K,lt)+txt('وإنتو بخير 🎆',540,1060,140,R,lt-0.4)
+   +pill('وسياراتكم بخير 😉',540,1300,K,W,lt-1.0,62)],
+ // 4 thanks (5)
+ [5,lt=>BG()+txt('شكراً',540,760,170,R,lt)+txt('لـ 15,000+ زبون',540,960,104,K,lt-0.35)+txt('وثقوا فينا بـ 2026 ❤️',540,1110,80,K,lt-0.7,800)
+   +txt('ومكملين معكم بـ 2027',540,1320,66,G,lt-1.2,800)],
+ // 5 end card (6)
+ [6,lt=>BG()+confetti(lt*0.35+0.8,50)+`<g transform="translate(540 820) scale(${back(lt/0.4)})" filter="url(#blk)"><image href="logo_w.png" x="-330" y="-67" width="660" height="135"/></g>`
+   +txt('سنة جديدة سعيدة 🎆',540,1040,80,K,lt-0.4)+pill('مشاويركم بـ 2027 آمنة 🚗',540,1230,R,W,lt-0.9,54)
+   +txt('كارانتيم · قطع أصلية مطابقة برقم الشاصي',540,1430,44,G,lt-1.4,700)]];
+FX.run(SC,96,{flash:'#fff'});
+</script></body></html>
