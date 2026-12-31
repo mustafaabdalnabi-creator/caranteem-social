@@ -1,0 +1,71 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"></head><body style="background:#C8102E">
+<svg id="st" direction="rtl" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="fx.js"></script><script>
+// «تقويم سيارتك لـ 2027 📅» (red, 1 Jan 2027, "here's the plan" format, doodle-sketch style on red paper).
+// Facts only from BRAND.md: package = oil + oil filter + air filter, oil change every ~5 months, VIN matching before shipping,
+// 12 governorates, cash on delivery. Antifreeze check (cold engine, MIN–MAX) and brake pads / plugs checks are general advice used before.
+window.DEF=`<defs><pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="22" cy="22" r="2.4" fill="#B00D27"/></pattern>
+<pattern id="dotsW" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="#E4E2DC"/></pattern>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+<filter id="sh"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#5a0010" flood-opacity=".45"/></filter></defs>`;
+const MO=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const paper=()=>`<rect width="1080" height="1920" fill="${R}"/><rect width="1080" height="1920" fill="url(#dots)"/>`;
+const ink=(d,lt,d0,dur=0.5,col=W,w=7)=>lt<d0?'':`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-ease((lt-d0)/dur)}" filter="url(#wob)"/>`;
+const box=(x,y,w,h,s=1)=>{const j=i=>(rnd(s+i)-.5)*10;return `M${x+j(1)},${y+j(2)} L${x+w+j(3)},${y+j(4)} L${x+w+j(5)},${y+h+j(6)} L${x+j(7)},${y+h+j(8)} Z`};
+const circ=(cx,cy,rx,ry,s=1)=>{let d='';for(let i=0;i<=40;i++){const a=i/36*Math.PI*2-2,r=1+(rnd(s+i)-.5)*0.07;d+=(i?'L':'M')+(cx+Math.cos(a)*rx*r)+','+(cy+Math.sin(a)*ry*r)}return d};
+const hl=(x,y,w,h,lt,d0,col='#FFD5DB')=>lt<d0?'':`<rect x="${x+w-w*ease((lt-d0)/0.35)}" y="${y}" width="${w*ease((lt-d0)/0.35)}" height="${h}" rx="10" fill="${col}" opacity=".95" transform="rotate(-1 ${x} ${y})"/>`;
+const word=(t,x,y,s,lt,d0,col=W,w=900)=>lt<d0?'':`<text x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-size="${s}" font-weight="${w}" fill="${col}" opacity="${ease((lt-d0)/0.25)}">${t}</text>`;
+const pop=(t,x,y,s,lt,d0,col=W,w=900)=>txt(t,x,y,s,col,lt-d0,w);
+const img=(f,x,y,w,h,lt,d0,rot=0)=>{if(lt<d0)return '';const p=back((lt-d0)/0.35),cx=x+w/2,cy=y+h/2;
+ return `<g transform="translate(${cx} ${cy+(1-p)*80}) rotate(${rot*(1-p*0.5)}) scale(${0.5+0.5*p})" opacity="${cl(p*1.6)}"><image href="${f}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" filter="url(#sh)"/></g>`};
+// white calendar card (torn top with rings), month header
+const card=(x,y,w,h,lt,d0=0)=>{const p=back((lt-d0)/0.4);let r='';for(let i=0;i<6;i++){const cx=x+70+i*(w-140)/5;r+=`<rect x="${cx-9}" y="${y-34}" width="18" height="62" rx="9" fill="#2a2a2e"/>`}
+ return `<g transform="translate(540 ${y+h/2}) scale(${0.85+0.15*p}) translate(-540 ${-(y+h/2)})" opacity="${cl(p*1.5)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="34" fill="#FAFAF7" filter="url(#sh)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="34" fill="url(#dotsW)"/>${r}</g>`};
+// progress strip of 12 months (bottom), current month highlighted
+const strip=(m,lt)=>{let s='';for(let i=0;i<12;i++){const x=930-i*74;const on=i==m,done=[0,4,5,9,10].includes(i)&&i<=m;
+ s+=`<circle cx="${x}" cy="1560" r="${on?22:13}" fill="${on?W:(done?'#FFD5DB':'#9E0B24')}"/>`}return s+word(MO[m]+' 2027',540,1625,40,lt,0.2,'#FFD5DB',700)};
+// month page: header with month name circled in red ink
+function monthPage(m,lt){return paper()+card(110,330,860,1160,lt)+word(MO[m],540,500,96,lt,0.15,K)+ink(circ(540,468,m==9||m==0?300:200,82,m*7+3),lt,0.45,0.55,R,10)+strip(m,lt)}
+const SC=[
+ // 0 hook
+ [6,lt=>paper()+word('خطة سيارتك',540,520,118,lt,0)+word('لـ 2027',540,670,118,lt,0.25)+ink('M250 720 Q540 770 830 715',lt,0.55,0.45,W,10)
+   +card(270,880,540,560,lt,0.6)+(lt<0.9?'':`<text x="540" y="1060" text-anchor="middle" font-size="64" font-weight="800" fill="${R}" opacity="${ease((lt-0.9)/.25)}">كانون الثاني</text><text x="540" y="1300" text-anchor="middle" font-size="230" font-weight="900" fill="${K}" opacity="${ease((lt-1.0)/.25)}">1</text>`)
+   +ink(circ(540,1220,150,140,5),lt,1.5,0.5,R,10)+pop('احفظها 🔖 وارجعلها كل شهر',540,1560,56,lt,2.1,'#FFD5DB',800)],
+ // 1 grid: 12 months, 5 dates
+ [5,lt=>{let s=paper()+pop('12 شهر…',540,420,96,lt,0)+card(110,520,860,880,lt,0.1);
+   MO.forEach((t,i)=>{const c=i%3,r=Math.floor(i/3),x=820-c*280,y=620+r*205;s+=word(t,x,y+20,42,lt,0.3+i*0.06,(i==0||i==4||i==5||i==9||i==10)?K:G,800)
+    +([0,4,5,9,10].includes(i)?ink(circ(x,y+6,128,62,i*5),lt,1.2+[0,4,5,9,10].indexOf(i)*0.18,0.35,R,8):'')});
+   return s+pop('بس 5 مواعيد بتفرق ✍️',540,1510,70,lt,1.6)}],
+ // 2 January: full package
+ [7,lt=>monthPage(0,lt)+word('بلّش السنة بباكج كامل',540,640,62,lt,0.5,K)
+   +img('sf.png',600,720,250,400,lt,0.8,8)+img('o_ofilt.png',300,770,290,220,lt,1.05,-10)+img('o_afilt.png',300,990,290,215,lt,1.25,6)
+   +hl(250,1215,580,72,lt,1.6)+word('زيت + فلتر زيت + فلتر هوا',540,1268,52,lt,1.6,K)+word('مطابق برقم الشاصي قبل الشحن 🔍',540,1385,46,lt,2.0,R,800)],
+ // 3 May: antifreeze before summer
+ [6,lt=>monthPage(4,lt)+word('قبل الصيف 🌡️',540,650,70,lt,0.5,K)+word('افحص الأنتي فريز',540,740,62,lt,0.7,R)
+   +ink(box(400,830,280,360,21),lt,0.9,0.6,K,8)+ink('M470 830 L470 790 L610 790 L610 830',lt,1.3,0.3,K,8)
+   +(lt<1.5?'':`<rect x="408" y="${1180-200*ease((lt-1.5)/.6)}" width="264" height="${200*ease((lt-1.5)/.6)}" fill="#FFD5DB" opacity=".9"/>`)
+   +ink('M680 930 L740 930',lt,1.7,0.2,K,6)+word('MAX',800,945,40,lt,1.8,K,800)+ink('M680 1100 L740 1100',lt,1.8,0.2,K,6)+word('MIN',800,1115,40,lt,1.9,K,800)
+   +word('والماتور بارد ❄️',540,1290,54,lt,2.1,K)+word('المستوى بين الخطّين ✓',540,1375,50,lt,2.3,R,800)],
+ // 4 June: package again, ~5 months
+ [6,lt=>monthPage(5,lt)+word('الباكج مرة ثانية 🔁',540,650,66,lt,0.5,K)
+   +ink('M840 900 Q540 700 240 900',lt,0.8,0.6,R,9)+ink('M240 900 L285 885 M240 900 L262 858',lt,1.35,0.2,R,9)+word('كانون الثاني',840,960,36,lt,0.8,G,800)+word('حزيران',240,960,36,lt,1.3,K,800)
+   +hl(330,775,420,64,lt,1.0)+word('كل 5 أشهر تقريباً',540,822,48,lt,1.0,K)
+   +img('o_tot.png',560,990,210,300,lt,1.5,-6)+img('o_ofilt.png',330,1030,220,166,lt,1.7,8)+img('o_afilt.png',330,1180,220,163,lt,1.85,-5)
+   +word('زيت + فلتر زيت + فلتر هوا',540,1420,46,lt,2.1,R,800)],
+ // 5 October: brake pads + plugs before winter
+ [7,lt=>monthPage(9,lt)+word('قبل الشتا 🌧️',540,650,70,lt,0.5,K)+word('افحص فحمات البريك والبواجي',540,740,56,lt,0.7,R)
+   +img('c_textar.png',560,830,300,230,lt,1.0,-8)+img('c_denso2.png',230,820,300,257,lt,1.2,8)
+   +word('البريك',710,1135,40,lt,1.6,K,800)+word('بيصفّر؟',710,1185,40,lt,1.65,K,800)+word('تشغيل صعب',380,1135,40,lt,1.8,K,800)+word('بالبرد؟',380,1185,40,lt,1.85,K,800)
+   +hl(270,1285,540,70,lt,2.2)+word('لا تستنى البرد يذكّرك 😅',540,1336,48,lt,2.2,K)+word('أصلي ومطابق برقم الشاصي',540,1430,42,lt,2.5,R,800)],
+ // 6 November + summary grid
+ [7,lt=>{let s=paper()+pop('وبتشرين الثاني… ثالث باكج ✅',540,400,62,lt,0)+card(110,480,860,860,lt,0.05);
+   MO.forEach((t,i)=>{const c=i%3,r=Math.floor(i/3),x=820-c*280,y=570+r*200;const k=[0,4,5,9,10].indexOf(i);s+=word(t,x,y+20,42,lt,0.1,k>=0?K:G,800)
+    +(k>=0?ink(circ(x,y+6,128,62,i*5),lt,0.2+k*0.12,0.3,R,8)+word(['باكج','أنتي فريز','باكج','بريك وبواجي','باكج'][k],x,y+105,32,lt,0.4+k*0.12,R,800):'')});
+   const sp=back((lt-1.6)/0.3);s+=lt<1.6?'':`<g transform="translate(540 1455) rotate(-5) scale(${2-sp})" opacity="${cl(sp*1.4)}"><rect x="-370" y="-62" width="740" height="124" rx="18" fill="none" stroke="${W}" stroke-width="9"/><text x="0" y="22" text-anchor="middle" font-size="58" font-weight="900" fill="${W}">مطابق برقم الشاصي ✓</text></g>`;
+   return s+word('🚚 12 محافظة · 💵 دفع عند الاستلام',540,1600,48,lt,2.3,'#FFD5DB',800)}],
+ // 7 end card
+ [5,lt=>paper()+`<g opacity="${ease(lt/.4)}"><image href="logo_w.png" x="270" y="700" width="540" height="111"/></g>`+ink('M260 860 Q540 900 820 855',lt,0.3,0.5,W,9)
+   +pop('احفظ الخطة 🔖 وابعتها لصاحبك',540,1000,58,lt,0.6)+word('اطلب الباكج من التطبيق',540,1120,52,lt,0.9,'#FFD5DB',800)+word('واتساب 0785040907',540,1210,50,lt,1.1,W,800)
+   +word('المواعيد تقريبية: ارجع لكتالوج سيارتك',540,1560,34,lt,1.3,'#FFD5DB',500)]];
+FX.run(SC,110,{flash:'#fff'});
+</script></body></html>
