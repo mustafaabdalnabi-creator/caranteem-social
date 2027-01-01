@@ -1,0 +1,56 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fx.css"><style>
+.card{position:absolute;border-radius:56px;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05));border:2px solid rgba(255,255,255,.36);
+ backdrop-filter:blur(28px) saturate(140%);-webkit-backdrop-filter:blur(28px);box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.45);color:#fff;direction:rtl;text-align:center;transform-style:preserve-3d}
+.blob{position:absolute;border-radius:50%;filter:blur(70px)}
+.t{position:absolute;left:0;right:0;font-weight:900;color:#fff;direction:rtl;text-align:center}
+.pill{display:inline-block;background:#C8102E;border-radius:60px;padding:10px 38px 4px}
+</style></head><body style="background:#0B0B0E"><div id="st"></div>
+<script src="fx.js"></script><script>
+// «كانون الثاني = شهر الباكج 🛢️ اختار باكجك» (black, 3D glass style, 2 Jan 2027). Prices from BRAND.md only. 104 BPM.
+const PK=[['o_shell_city.png','Shell','شل','24.90'],['o_valv.png','Valvoline','فالفولين','28.90'],['o_kixx.png','Kixx','كيكس','29.90'],
+ ['o_tot.png','Totachi','توتاشي','30.90'],['sf.png','Senfineco','سنفينيكو','39.90'],['c_lm.png','Liqui Moly','ليكوي مولي','44.90']];
+const INS=[['o_tot.png','زيت أصلي','4 لتر'],['o_ofilt.png','فلتر زيت',''],['o_afilt.png','فلتر هوا','']];
+function blobs(t){return [[R,560,320+Math.sin(t*.7)*120,640],[R2,400,1350+Math.cos(t*.6)*140,140],['#ffffff',240,900+Math.sin(t*.9)*220,-60],['#5a0a16',620,1550,560]]
+ .map(b=>`<div class="blob" style="width:${b[1]}px;height:${b[1]}px;background:${b[0]};top:${b[2]-b[1]/2}px;left:${b[3]}px;opacity:.36"></div>`).join('')}
+const stage=(t,html)=>`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1b1b21,#050507)"></div>${blobs(t)}<div style="position:absolute;inset:0;perspective:1600px;transform-style:preserve-3d">${html}</div>`;
+function card(x,y,w,h,ry,rx,z,sc,o,inner){return `<div class="card" style="width:${w}px;height:${h}px;left:${x-w/2}px;top:${y-h/2}px;opacity:${o};transform:translateZ(${z}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${sc})">${inner}</div>`}
+const T=(y,s,html,o,c='#fff',ex='')=>`<div class="t" style="top:${y}px;font-size:${s}px;opacity:${o};color:${c};${ex}">${html}</div>`;
+const ap=lt=>cl(lt/0.3);
+// 0 · hook
+const hook=(lt,t)=>{const p=back(lt/0.4);return stage(t,
+ T(520,52,'📅 خطة 2027 · الموعد الأول',ease(lt/.3),'#ffd5db')+
+ T(640,lerp(70,150,ease(lt/.45)),'كانون الثاني',ease(lt/.3),'#fff',`transform:scale(${0.8+0.2*p})`)+
+ T(860,96,'= <span class="pill">شهر الباكج 🛢️</span>',ease((lt-1.1)/.35))+
+ T(1120,56,'زيت أصلي + فلتر زيت + فلتر هوا',ease((lt-1.9)/.35),'#ffd5db'))};
+// 1 · what's inside
+const inside=(lt,t)=>{let h='';INS.forEach((c,i)=>{const l=lt-0.25-i*0.35,p=back(l/.45);if(l<0)return;
+  h+=card(540,560+i*300,760,250,Math.sin(t*.9+i)*6,6,lerp(-300,0,ease(l/.45)),1,cl(l/.25),
+  `<img src="${c[0]}" style="position:absolute;right:40px;top:25px;width:200px;height:200px;object-fit:contain;transform:translateZ(${80*p}px) scale(${0.7+0.3*p});filter:drop-shadow(0 20px 20px rgba(0,0,0,.5))">
+   <div style="position:absolute;right:280px;top:70px;font-size:76px;font-weight:900">${c[1]} <span style="font-size:48px;color:#ffd5db">${c[2]}</span></div>`)});
+ return stage(t,T(330,60,'كل باكج فيه 👇',ease(lt/.3),'#ffd5db')+h+T(1470,64,'+ <span class="pill">توصيل 🚚</span> بالسعر',ease((lt-1.5)/.35)))};
+// 2-7 · one brand per 3 beats
+function brand(i){return (lt,t)=>{const c=PK[i],dir=i%2?1:-1,p=eio(lt/0.45),pp=back((lt-.15)/.45);
+ const inner=`<img src="${c[0]}" style="position:absolute;left:80px;top:${60-30*pp}px;width:520px;height:430px;object-fit:contain;transform:translateZ(${130*pp}px);filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))">
+  <div style="position:absolute;top:510px;left:0;right:0;font-size:78px;font-weight:900;direction:ltr">${c[1]}</div>
+  <div style="position:absolute;top:610px;left:0;right:0;font-size:104px;font-weight:900;color:#fff;transform:scale(${0.6+0.4*back((lt-.35)/.35)});opacity:${cl((lt-.35)/.2)}">${c[3]} <span style="font-size:52px;color:#ffd5db">دينار</span></div>`;
+ return stage(t,T(320,52,`اختار باكجك · ${i+1}/6`,1,'#ffd5db')+
+  card(540+dir*lerp(700,0,p),990,680,800,lerp(dir*-50,dir*-10,p)+Math.sin(t*.9)*6,8,lerp(-300,0,p),1,1,inner)+
+  T(1450,44,'4 لتر + فلتر زيت + فلتر هوا + توصيل',ease((lt-.5)/.3),'rgba(255,255,255,.8)'))}}
+// 8 · grid of all six
+const grid=(lt,t)=>{let h='';PK.forEach((c,i)=>{const l=lt-i*0.09,col=i%3,row=Math.floor(i/3),p=back(l/.4);
+  h+=card(210+col*330,650+row*420,300,400,Math.sin(t*.8+i)*5,6,lerp(-250,0,ease(l/.4)),0.6+0.4*p,cl(l/.2),
+  `<img src="${c[0]}" style="position:absolute;left:30px;top:20px;width:240px;height:240px;object-fit:contain;transform:translateZ(60px);filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))">
+   <div style="position:absolute;top:268px;left:0;right:0;font-size:40px;font-weight:900;direction:ltr">${c[1]}</div>
+   <div style="position:absolute;top:318px;left:0;right:0;font-size:50px;font-weight:900;color:#ffd5db">${c[3]}</div>`)});
+ return stage(t,T(330,80,'شو باكج سيارتك؟ 🤔',ease(lt/.3))+h+
+  T(1290,50,'العيار حسب كتالوج الشركة الصانعة',ease((lt-1)/.3),'#ffd5db')+
+  T(1380,68,'<span class="pill">مطابق برقم الشاصي ✅</span>',ease((lt-1.6)/.3),'#fff',`transform:scale(${0.7+0.3*back((lt-1.6)/.4)})`)+
+  T(1540,30,'* الصور للتوضيح · الأسعار بالدينار الأردني',ease((lt-1)/.3),'rgba(255,255,255,.55)'))};
+// 9 · end card
+const endc=(lt,t)=>stage(t,`<img src="logo_w.png" style="position:absolute;left:190px;top:${lerp(700,640,ease(lt/.5))}px;width:700px;opacity:${ease(lt/.4)}">`+
+ T(870,46,'🚚 لكل المحافظات · 💵 دفع عند الاستلام',ease((lt-.5)/.3))+
+ T(980,56,'📲 اطلب باكجك من التطبيق',ease((lt-.9)/.3),'#ffd5db')+
+ T(1090,52,'💬 واتساب 0785040907',ease((lt-1.2)/.3),'#fff','direction:rtl'));
+const SC=[[6,hook],[7,inside],[3,brand(0)],[3,brand(1)],[3,brand(2)],[3,brand(3)],[3,brand(4)],[3,brand(5)],[7,grid],[6,endc]];
+FX.run(SC,104,{tag:'div',flash:'#fff'});
+</script></body></html>
